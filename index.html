@@ -7084,12 +7084,22 @@ function reviewCheckinContext(pending){
 }
 
 let pilotCheckinInProgress = false;
+let checkinSubmitInProgress = false;
 async function finalizeCheckin(pending){
-  if(!attendancePilotEnabled()) return saveCheckin(pending,false);
-  if(pilotCheckinInProgress) return;
-  pilotCheckinInProgress = true;
-  try {await saveCheckin(pending,true);}
-  finally {pilotCheckinInProgress = false;}
+  if(checkinSubmitInProgress){
+    toast('Um check-in já está sendo registrado. Aguarde a confirmação.');
+    return;
+  }
+  checkinSubmitInProgress = true;
+  try {
+    if(!attendancePilotEnabled()) return await saveCheckin(pending,false);
+    if(pilotCheckinInProgress) return;
+    pilotCheckinInProgress = true;
+    try {await saveCheckin(pending,true);}
+    finally {pilotCheckinInProgress = false;}
+  } finally {
+    checkinSubmitInProgress = false;
+  }
 }
 
 async function saveCheckin(pending,pilot){
