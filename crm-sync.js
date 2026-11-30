@@ -491,6 +491,7 @@ async function crmAutoFlushLocalData(){
 
   isAutoFlushingLocalData = true;
   let syncedVisits = 0;
+  let reconciledVisits = 0;
   let syncedCustomers = 0;
 
   try {
@@ -668,6 +669,7 @@ async function crmAutoFlushLocalData(){
                   keptCanonical = true;
                   return true;
                 });
+                reconciledVisits++;
               }
               crmVaultConfirmVisit(v.id);
               if(v._waitlistRefId && Array.isArray(state.waitlist)){ const wRef = state.waitlist.find(x => x && x.id === v._waitlistRefId); if(wRef) wRef.syncedVisitToSupabase = true; }
@@ -753,13 +755,15 @@ async function crmAutoFlushLocalData(){
 
     // 4. Salvar estado local e notificar se houve envios
     const totalSynced = syncedVisits + syncedCustomers;
-    if(totalSynced > 0){
+    if(totalSynced > 0 || reconciledVisits > 0){
       if(typeof saveFast === 'function') saveFast();
       else if(typeof saveStateToStorage === 'function') saveStateToStorage();
       
-      const msg = `✓ Sincronização automática: ${totalSynced} registro(s) pendente(s) do cache local gravado(s) na nuvem!`;
-      if(typeof toast === 'function') toast(msg, 'success');
-      console.log(`[AutoSync] ${msg}`);
+      if(totalSynced > 0){
+        const msg = `✓ Sincronização automática: ${totalSynced} registro(s) pendente(s) do cache local gravado(s) na nuvem!`;
+        if(typeof toast === 'function') toast(msg, 'success');
+        console.log(`[AutoSync] ${msg}`);
+      }
 
       if(typeof renderCheckinStats === 'function') renderCheckinStats();
       if(typeof renderCheckinList === 'function') renderCheckinList();
