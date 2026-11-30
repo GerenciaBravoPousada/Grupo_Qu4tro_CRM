@@ -576,10 +576,10 @@ async function crmAutoFlushLocalData(){
               await addToOutbox('INSERT_VISIT',v);
               continue;
             }
+            const localVaultVisitId = String(v.id || '');
             // Garante que o ID da visita é um UUID válido
             const validUUID = (typeof isUUID === 'function' && isUUID(v.id)) ? v.id : ((typeof generateUUID === 'function') ? generateUUID() : null);
             if(validUUID && v.id !== validUUID) v.id = validUUID;
-            const localVaultVisitId = String(v.id || '');
 
             const cleanPhone = (typeof normalizePhone === 'function') ? normalizePhone(v.phone) : String(v.phone || '').replace(/\D/g, '');
             const visitDate = (typeof normalizeDateIso === 'function') ? (normalizeDateIso(v.date) || v.date) : (v.date || (typeof today === 'function' ? today() : new Date().toISOString().slice(0, 10)));
