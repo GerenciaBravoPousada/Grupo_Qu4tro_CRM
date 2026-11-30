@@ -491,6 +491,7 @@ async function crmAutoFlushLocalData(){
 
   isAutoFlushingLocalData = true;
   let syncedVisits = 0;
+  let reconciledVisits = 0;
   let syncedCustomers = 0;
 
   try {
@@ -575,6 +576,7 @@ async function crmAutoFlushLocalData(){
               await addToOutbox('INSERT_VISIT',v);
               continue;
             }
+            const localVaultVisitId = String(v.id || '');
             // Garante que o ID da visita é um UUID válido
             const validUUID = (typeof isUUID === 'function' && isUUID(v.id)) ? v.id : ((typeof generateUUID === 'function') ? generateUUID() : null);
             if(validUUID && v.id !== validUUID) v.id = validUUID;
@@ -604,7 +606,8 @@ async function crmAutoFlushLocalData(){
                 const { data: existingBySig } = await sigQuery.limit(1);
                 if(existingBySig && existingBySig.length > 0){
                   alreadyInDB = true;
-                  v.id = existingBySig[0].id;
+                  const remoteVisitId = String(existingBySig[0].id || '');
+                  if(remoteVisitId) v.id = remoteVisitId;
                 }
               } catch(_){}
             }
@@ -652,8 +655,22 @@ async function crmAutoFlushLocalData(){
                 }
               }
             } else {
-              // Já consta no banco, marca como sincronizada
+              // Já consta no banco, marca a cópia local e sua chave original do cofre como reconciliadas.
+              // Se o ID local foi remapeado para o ID remoto, confirmar somente o remoto deixa a
+              // entrada antiga do cofre pendente; ela volta ao state a cada ciclo de AutoSync.
               v.syncedToSupabase = true;
+              if(localVaultVisitId && localVaultVisitId !== String(v.id || '')){
+                crmVaultConfirmVisit(localVaultVisitId);
+                const canonicalId = String(v.id || '');
+                let keptCanonical = false;
+                state.visits = state.visits.filter(item => {
+                  if(!item || String(item.id || '') !== canonicalId) return true;
+                  if(keptCanonical) return false;
+                  keptCanonical = true;
+                  return true;
+                });
+                reconciledVisits++;
+              }
               crmVaultConfirmVisit(v.id);
               if(v._waitlistRefId && Array.isArray(state.waitlist)){ const wRef = state.waitlist.find(x => x && x.id === v._waitlistRefId); if(wRef) wRef.syncedVisitToSupabase = true; }
             }
@@ -738,13 +755,15 @@ async function crmAutoFlushLocalData(){
 
     // 4. Salvar estado local e notificar se houve envios
     const totalSynced = syncedVisits + syncedCustomers;
-    if(totalSynced > 0){
+    if(totalSynced > 0 || reconciledVisits > 0){
       if(typeof saveFast === 'function') saveFast();
       else if(typeof saveStateToStorage === 'function') saveStateToStorage();
       
-      const msg = `✓ Sincronização automática: ${totalSynced} registro(s) pendente(s) do cache local gravado(s) na nuvem!`;
-      if(typeof toast === 'function') toast(msg, 'success');
-      console.log(`[AutoSync] ${msg}`);
+      if(totalSynced > 0){
+        const msg = `✓ Sincronização automática: ${totalSynced} registro(s) pendente(s) do cache local gravado(s) na nuvem!`;
+        if(typeof toast === 'function') toast(msg, 'success');
+        console.log(`[AutoSync] ${msg}`);
+      }
 
       if(typeof renderCheckinStats === 'function') renderCheckinStats();
       if(typeof renderCheckinList === 'function') renderCheckinList();
