@@ -356,3 +356,19 @@ function crmInitUnifiedCheckinTotals(){
   }
 }
 document.addEventListener('DOMContentLoaded',crmInitUnifiedCheckinTotals);
+
+
+function crmBindResponsiveMenuToggle(){
+  const button=document.getElementById('menuBtn');
+  if(!button) return;
+  button.onclick=()=>{
+    if(window.matchMedia('(max-width: 820px)').matches){
+      if(typeof toggleMobileSidebar==='function') toggleMobileSidebar();
+      return;
+    }
+    if(typeof toggleSidebarCollapse==='function') toggleSidebarCollapse();
+  };
+  button.setAttribute('aria-label','Abrir ou recolher menu lateral');
+  button.title='Abrir ou recolher menu lateral';
+}
+document.addEventListener('DOMContentLoaded',crmBindResponsiveMenuToggle);
