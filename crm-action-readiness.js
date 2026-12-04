@@ -358,17 +358,24 @@ function crmInitUnifiedCheckinTotals(){
 document.addEventListener('DOMContentLoaded',crmInitUnifiedCheckinTotals);
 
 
-function crmBindResponsiveMenuToggle(){
-  const button=document.getElementById('menuBtn');
-  if(!button) return;
-  button.onclick=()=>{
-    if(window.matchMedia('(max-width: 820px)').matches){
-      if(typeof toggleMobileSidebar==='function') toggleMobileSidebar();
-      return;
+function crmSyncResponsiveMenuButtons(){
+  const menuButton=document.getElementById('menuBtn');
+  const desktopButton=document.getElementById('topbarCollapseBtn');
+  const mobileQuery=window.matchMedia('(max-width: 820px)');
+  const sync=()=>{
+    const isMobile=mobileQuery.matches;
+    if(menuButton){
+      menuButton.style.display=isMobile?'inline-flex':'none';
+      menuButton.setAttribute('aria-label','Abrir menu lateral');
+      menuButton.title='Abrir menu lateral';
+      menuButton.onclick=()=>{
+        if(typeof toggleMobileSidebar==='function') toggleMobileSidebar();
+      };
     }
-    if(typeof toggleSidebarCollapse==='function') toggleSidebarCollapse();
+    if(desktopButton) desktopButton.style.display=isMobile?'none':'inline-flex';
   };
-  button.setAttribute('aria-label','Abrir ou recolher menu lateral');
-  button.title='Abrir ou recolher menu lateral';
+  sync();
+  if(typeof mobileQuery.addEventListener==='function') mobileQuery.addEventListener('change',sync);
+  else if(typeof mobileQuery.addListener==='function') mobileQuery.addListener(sync);
 }
-document.addEventListener('DOMContentLoaded',crmBindResponsiveMenuToggle);
+document.addEventListener('DOMContentLoaded',crmSyncResponsiveMenuButtons);
