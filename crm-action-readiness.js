@@ -167,3 +167,74 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   },true);
 });
+
+
+function crmInitCheckinListSummary(){
+  const root=document.getElementById('view-checkin-list');
+  const summary=document.getElementById('checkinListKpiSummary');
+  const hero=root?.querySelector('.hero');
+  if(!root||!summary||!hero) return;
+
+  if(!document.getElementById('crm-checkin-list-summary-style')){
+    const style=document.createElement('style');
+    style.id='crm-checkin-list-summary-style';
+    style.textContent=`
+      #view-checkin-list .hero{align-items:flex-start;flex-wrap:wrap;gap:12px}
+      #view-checkin-list #crmCheckinListHeaderStats{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:3px 12px;margin-left:auto;color:var(--ink);font-size:26px;line-height:1.2;font-weight:700}
+      #view-checkin-list #crmCheckinListHeaderStats>span{white-space:nowrap}
+      #view-checkin-list #crmCheckinListHeaderStats>span+span:before{content:'•';color:var(--muted);margin-right:12px}
+      #view-checkin-list #checkinListKpiSummary{display:none!important}
+      #view-checkin-list #checkinListDateFilter{min-width:205px}
+      @media(max-width:1100px){
+        #view-checkin-list #crmCheckinListHeaderStats{font-size:20px;justify-content:flex-start;margin-left:0}
+      }
+      @media(max-width:720px){
+        #view-checkin-list #crmCheckinListHeaderStats{font-size:16px;gap:3px 8px}
+        #view-checkin-list #crmCheckinListHeaderStats>span+span:before{margin-right:8px}
+        #view-checkin-list #checkinListDateFilter{min-width:0}
+      }
+    `;
+    document.head.append(style);
+  }
+
+  let stats=hero.querySelector('#crmCheckinListHeaderStats');
+  if(!stats){
+    stats=document.createElement('div');
+    stats.id='crmCheckinListHeaderStats';
+    stats.setAttribute('role','group');
+    stats.setAttribute('aria-label','Totais dos check-ins');
+    stats.setAttribute('aria-live','polite');
+    hero.append(stats);
+  }
+
+  const updateDateOptions=()=>{
+    const select=document.getElementById('checkinListDateFilter');
+    if(!select) return;
+    const format=date=>new Intl.DateTimeFormat('pt-BR').format(date);
+    const today=new Date();
+    const yesterday=new Date(today);
+    yesterday.setDate(yesterday.getDate()-1);
+    const labels={today:'Hoje: '+format(today),yesterday:'Ontem: '+format(yesterday)};
+    for(const [value,label] of Object.entries(labels)){
+      const option=[...select.options].find(item=>item.value===value);
+      if(option) option.textContent=label;
+    }
+  };
+
+  const moveTotals=()=>{
+    updateDateOptions();
+    const children=[...summary.children];
+    const checkins=children.find(node=>node.textContent.includes('Total Check-ins:'));
+    const people=children.find(node=>node.textContent.includes('Pessoas Atendidas:'));
+    if(!checkins||!people) return;
+    checkins.className='crm-checkin-total';
+    people.className='crm-checkin-total';
+    stats.replaceChildren(checkins,people);
+    summary.replaceChildren();
+  };
+
+  const observer=new MutationObserver(moveTotals);
+  observer.observe(summary,{childList:true,subtree:true});
+  moveTotals();
+}
+document.addEventListener('DOMContentLoaded',crmInitCheckinListSummary);
