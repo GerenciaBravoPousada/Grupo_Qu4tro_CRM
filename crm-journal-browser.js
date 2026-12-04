@@ -148,13 +148,25 @@ async function browserJournalBind(directory,file,phrase){
 function browserJournalRecoveryKeyDialog(recovery){
   const {actions} = browserJournalSetupDialog('Diário ativo neste terminal',
     'O diário está gravando na pasta ' + browserJournalConfig.directory.name + '. Guarde a chave de recuperação em local privado. Ela só será necessária se os dados do Chrome forem apagados.');
+  const close = actions.querySelector('button');
+  if(close){
+    close.style.backgroundColor = '#FCE8E8';
+    close.style.color = '#922B2B';
+    close.style.borderColor = '#F2BDBD';
+  }
   const copy = document.createElement('button');
   copy.type = 'button';
   copy.className = 'btn primary';
   copy.textContent = 'Copiar chave de recuperação';
   copy.onclick = async () => {
-    try {await navigator.clipboard.writeText(recovery);copy.textContent = 'Chave copiada';}
-    catch {toast('Não foi possível copiar a chave.');}
+    try {
+      await navigator.clipboard.writeText(recovery);
+      const confirmation = document.createElement('p');
+      confirmation.setAttribute('role','status');
+      confirmation.textContent = 'Chave copiada, basta fechar este aviso e trabalhar normalmente!';
+      confirmation.style.cssText = 'margin:0 8px 0 0;align-self:center;color:#334155;font-weight:600;';
+      copy.replaceWith(confirmation);
+    } catch {toast('Não foi possível copiar a chave.');}
   };
   actions.append(copy);
 }
