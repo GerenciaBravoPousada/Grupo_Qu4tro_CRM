@@ -107,6 +107,44 @@ function crmRefreshActionForms(){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
+  if(document.getElementById('crm-checkin-compact-styles')) return;
+  const style=document.createElement('style');
+  style.id='crm-checkin-compact-styles';
+  style.textContent=`
+    @media screen and (min-width:1101px) and (min-height:700px){
+      body:has(#view-checkin.active) .topbar{height:56px;padding-inline:18px}
+      body:has(#view-checkin.active) .content{padding:12px 18px 24px}
+      body:has(#view-checkin.active) #crmRefreshBar{margin-bottom:7px!important;gap:8px;align-items:center}
+      body:has(#view-checkin.active) #crmRefreshBar .btn{padding:6px 10px}
+      body:has(#view-checkin.active) .house-context-banner.op-banner{padding:7px 12px;margin-bottom:10px;gap:8px}
+      body:has(#view-checkin.active) .op-house-info{gap:9px}
+      body:has(#view-checkin.active) .op-house-info img{width:76px;height:36px}
+      body:has(#view-checkin.active) .op-nav-menu{gap:6px}
+      body:has(#view-checkin.active) .op-nav-btn{padding:6px 10px;font-size:11.5px}
+      #view-checkin.active .hero{margin-bottom:9px;gap:12px}
+      #view-checkin.active .hero h2{font-size:24px;margin-bottom:3px}
+      #view-checkin.active .hero p{font-size:14px}
+      #view-checkin.active .kpi-strip{margin-bottom:9px!important;gap:8px}
+      #view-checkin.active .kpi-chip{min-width:138px;padding:8px 10px}
+      #view-checkin.active .kpi-chip strong{font-size:17px}
+      #view-checkin.active>.card{padding:11px}
+      #checkinForm .form-grid{gap:8px 10px}
+      #checkinForm label,#checkinForm .field label{font-size:11.5px;margin-bottom:3px}
+      #checkinForm input,#checkinForm select,#checkinForm textarea{padding:7px 10px;font-size:13.5px;min-height:36px;border-radius:9px}
+      #checkinForm .checkin-row-4{gap:8px}
+      #checkinForm .people-input-wrapper{gap:4px}
+      #checkinForm .people-chip{height:34px;min-width:28px;font-size:12px}
+      #checkinForm .priority-pill-toggle{min-height:31px;padding:4px 10px}
+      #checkinForm #ciPriorityYesNo{margin-bottom:3px!important}
+      #checkinForm .field-help,#checkinForm .lookup-help,#checkinForm .reception-note{font-size:10px;line-height:1.2;margin-top:3px}
+      #checkinForm textarea{min-height:52px}
+      #checkinForm .form-actions{margin-top:7px}
+      #checkinForm .form-actions .btn{padding:6px 10px}
+    }
+  `;
+  document.head.append(style);
+});
+document.addEventListener('DOMContentLoaded',()=>{
   crmRefreshActionForms();
   const modal=document.getElementById('modalBody');
   if(modal) new MutationObserver(crmRefreshActionForms).observe(modal,{childList:true,subtree:true});
