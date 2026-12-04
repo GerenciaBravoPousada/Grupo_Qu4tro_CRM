@@ -290,3 +290,69 @@ function crmInitCheckinHeaderPriorityLayout(){
   }
 }
 document.addEventListener('DOMContentLoaded',crmInitCheckinHeaderPriorityLayout);
+
+
+function crmInitUnifiedCheckinTotals(){
+  const listStats=document.getElementById('crmCheckinListHeaderStats');
+  const checkinView=document.getElementById('view-checkin');
+  const checkinHero=checkinView?.querySelector('.hero');
+  const kpiStrip=checkinView?.querySelector('.kpi-strip');
+  if(checkinView&&checkinHero&&kpiStrip){
+    const title=checkinHero.querySelector('h2');
+    const titleGroup=title?.parentElement;
+    if(title&&titleGroup&&!titleGroup.querySelector('.crm-checkin-title-line')){
+      const titleLine=document.createElement('div');
+      titleLine.className='crm-checkin-title-line';
+      titleGroup.insertBefore(titleLine,title);
+      titleLine.append(title,kpiStrip);
+    }
+    const titleLine=checkinHero.querySelector('.crm-checkin-title-line');
+    const action= [...checkinHero.children].find(node=>
+      node!==titleGroup&&node.querySelector('button[onclick*="checkin-list"]'));
+    if(titleLine&&kpiStrip.parentElement!==checkinHero){
+      checkinHero.insertBefore(kpiStrip,action||null);
+    }
+    kpiStrip.classList.add('crm-checkin-summary-inline');
+    const labels=[...kpiStrip.querySelectorAll('.kpi-chip>span')];
+    if(labels[0]) labels[0].textContent='Total Check-ins:';
+    if(labels[1]) labels[1].textContent='Pessoas Atendidas:';
+    const values=[...kpiStrip.querySelectorAll('.kpi-chip>strong')];
+    values[0]?.classList.add('crm-checkin-count');
+    values[1]?.classList.add('crm-checkin-people');
+  }
+
+  if(!document.getElementById('crm-unified-checkin-totals-style')){
+    const style=document.createElement('style');
+    style.id='crm-unified-checkin-totals-style';
+    style.textContent=`
+      #view-checkin-list #crmCheckinListHeaderStats,
+      #view-checkin.active .crm-checkin-summary-inline{font-size:24px;line-height:1.2;font-weight:700}
+      #view-checkin.active .hero{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:12px}
+      #view-checkin.active .crm-checkin-title-line{display:block}
+      #view-checkin.active .crm-checkin-title-line h2{font-size:24px}
+      #view-checkin.active .hero .crm-checkin-summary-inline{display:flex;align-items:baseline;justify-content:flex-end;gap:0;overflow:visible;min-width:0;margin:0!important;padding:0}
+      #view-checkin.active .crm-checkin-summary-inline>.kpi-chip{display:inline-flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+      #view-checkin.active .crm-checkin-summary-inline>.kpi-chip>span{display:inline;color:var(--ink);font-size:24px;font-weight:700}
+      #view-checkin.active .crm-checkin-summary-inline>.kpi-chip>strong{font-size:24px;font-weight:750}
+      #view-checkin.active .crm-checkin-summary-inline>.kpi-chip+.kpi-chip:before{content:'•';color:var(--muted);margin:0 12px}
+      #view-checkin.active .crm-checkin-summary-inline .crm-checkin-count,
+      #view-checkin-list #crmCheckinListHeaderStats>span:first-child strong{color:var(--accent)}
+      #view-checkin.active .crm-checkin-summary-inline .crm-checkin-people,
+      #view-checkin-list #crmCheckinListHeaderStats>span:last-child strong{color:#15803d}
+      @media(max-width:1100px){
+        #view-checkin.active .hero{display:flex;align-items:flex-start;flex-wrap:wrap}
+        #view-checkin.active .hero .crm-checkin-summary-inline{order:3;width:100%;justify-content:flex-start;flex-wrap:wrap}
+        #view-checkin.active .crm-checkin-summary-inline>.kpi-chip>span,
+        #view-checkin.active .crm-checkin-summary-inline>.kpi-chip>strong,
+        #view-checkin-list #crmCheckinListHeaderStats{font-size:20px}
+      }
+      @media(max-width:720px){
+        #view-checkin.active .crm-checkin-summary-inline>.kpi-chip>span,
+        #view-checkin.active .crm-checkin-summary-inline>.kpi-chip>strong,
+        #view-checkin-list #crmCheckinListHeaderStats{font-size:16px}
+      }
+    `;
+    document.head.append(style);
+  }
+}
+document.addEventListener('DOMContentLoaded',crmInitUnifiedCheckinTotals);
