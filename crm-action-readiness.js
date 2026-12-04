@@ -238,3 +238,55 @@ function crmInitCheckinListSummary(){
   moveTotals();
 }
 document.addEventListener('DOMContentLoaded',crmInitCheckinListSummary);
+
+
+function crmInitCheckinHeaderPriorityLayout(){
+  const view=document.getElementById('view-checkin');
+  if(!view) return;
+
+  const title=view.querySelector('.hero h2');
+  const titleGroup=title?.parentElement;
+  const kpiStrip=view.querySelector('.kpi-strip');
+  if(title&&titleGroup&&kpiStrip&&!titleGroup.querySelector('.crm-checkin-title-line')){
+    const titleLine=document.createElement('div');
+    titleLine.className='crm-checkin-title-line';
+    titleGroup.insertBefore(titleLine,title);
+    titleLine.append(title,kpiStrip);
+  }
+
+  const priorityGroup=document.getElementById('ciPriorityYesNo');
+  const priorityField=priorityGroup?.closest('.field');
+  const priorityLabel=priorityField&&[...priorityField.children].find(node=>
+    node.tagName==='LABEL'&&node.textContent.includes('Prioridade'));
+  if(priorityGroup&&priorityField&&priorityLabel&&!priorityField.querySelector('.crm-priority-choice-row')){
+    const choiceRow=document.createElement('div');
+    choiceRow.className='crm-priority-choice-row';
+    priorityField.insertBefore(choiceRow,priorityLabel);
+    choiceRow.append(priorityLabel,priorityGroup);
+  }
+
+  if(!document.getElementById('crm-checkin-header-priority-style')){
+    const style=document.createElement('style');
+    style.id='crm-checkin-header-priority-style';
+    style.textContent=`
+      #view-checkin .crm-checkin-title-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      #view-checkin .crm-checkin-title-line h2{margin:0;white-space:nowrap}
+      #view-checkin .crm-checkin-title-line .kpi-strip{margin:0!important;padding:0;gap:8px;overflow:visible;flex-wrap:wrap}
+      #view-checkin .crm-checkin-title-line .kpi-chip{min-width:125px;padding:6px 10px}
+      #view-checkin .crm-checkin-title-line .kpi-chip span{font-size:10px}
+      #view-checkin .crm-checkin-title-line .kpi-chip strong{font-size:17px}
+      #view-checkin .crm-priority-choice-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      #view-checkin .crm-priority-choice-row>label{margin:0!important;line-height:1.2}
+      #view-checkin #ciPriorityYesNo{display:flex!important;align-items:center;gap:8px;margin:0!important}
+      #view-checkin #ciPriorityYesNo .priority-pill-toggle{width:120px;min-width:120px;min-height:30px;padding:3px 12px;justify-content:center;gap:6px}
+      #view-checkin #ciPriorityYesNo .priority-pill-toggle input{width:16px!important;height:16px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto}
+      #view-checkin #ciPriorityYesNo .priority-pill-toggle span{font-size:12px}
+      @media(max-width:720px){
+        #view-checkin .crm-checkin-title-line{align-items:flex-start}
+        #view-checkin .crm-priority-choice-row{gap:8px}
+      }
+    `;
+    document.head.append(style);
+  }
+}
+document.addEventListener('DOMContentLoaded',crmInitCheckinHeaderPriorityLayout);
