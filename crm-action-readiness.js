@@ -40,6 +40,32 @@ function crmFormReady(form){
   }
 }
 
+function crmUpdateCheckinNameFeedback(field,reveal=false){
+  if(!field || field.id!=='ciName') return;
+  if(reveal) field.dataset.crmNameTouched='true';
+  if(field.dataset.crmNameTouched!=='true' || typeof validateClientName!=='function') return;
+  const result=validateClientName(field.value);
+  let note=field.parentElement?.querySelector('[data-crm-name-error]');
+  if(!note){
+    note=document.createElement('small');
+    note.dataset.crmNameError='true';
+    note.setAttribute('role','alert');
+    note.style.cssText='display:block;margin-top:4px;color:#b42318;font-size:.82rem;font-weight:600;';
+    field.insertAdjacentElement('afterend',note);
+  }
+  if(result.ok){
+    note.hidden=true;
+    note.textContent='';
+    field.removeAttribute('aria-invalid');
+    return;
+  }
+  note.textContent=result.msg==='Informe pelo menos nome e sobrenome.'
+    ? 'Obrigatório preencher nome e sobrenome.'
+    : result.msg;
+  note.hidden=false;
+  field.setAttribute('aria-invalid','true');
+}
+
 function crmSetActionReadiness(button,ready){
   button.classList.add('crm-confirm-action');
   if(!ready){
@@ -85,9 +111,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   const modal=document.getElementById('modalBody');
   if(modal) new MutationObserver(crmRefreshActionForms).observe(modal,{childList:true,subtree:true});
   for(const event of ['input','change','reset','click','focusin']){
-    document.addEventListener(event,()=>queueMicrotask(crmRefreshActionForms));
+    document.addEventListener(event,()=>{
+      queueMicrotask(()=>{
+        crmUpdateCheckinNameFeedback(document.activeElement);
+        crmRefreshActionForms();
+      });
+    });
   }
+  document.addEventListener('focusout',event=>crmUpdateCheckinNameFeedback(event.target,true),true);
   document.addEventListener('submit',event=>{
+    if(event.target?.id==='checkinForm'){
+      crmUpdateCheckinNameFeedback(event.target.querySelector('#ciName'),true);
+    }
     if(crmFormRefresh(event.target)===false){
       event.preventDefault();
       event.stopImmediatePropagation();

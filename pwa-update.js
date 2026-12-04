@@ -27,6 +27,10 @@ function startCrmReleaseUpdates(){
       !['/', '/index.html', '/release.html'].includes(location.pathname)) return;
 
   const dirty = new Set();
+  const draftForms = new Set(['checkinForm','reservationForm','newClientForm','addToWaitlistForm',
+    'waitlistCheckinForm','editClientForm','editPrioritiesForm','editCheckinForm','editUserForm',
+    'myProfileForm','settingsForm','newUserForm','changePassForm','newVoucherForm',
+    'fpAddSectionForm','fpRenameSectionForm','fpTableForm']);
   let checking = false;
   let available = null;
   let postponed = false;
@@ -44,7 +48,7 @@ function startCrmReleaseUpdates(){
   for(const kind of ['input', 'change']){
     document.addEventListener(kind, event => {
       const form = event.target.form || event.target.closest?.('form');
-      if(form) dirty.add(form);
+      if(form && draftForms.has(form.id)) dirty.add(form);
     }, true);
   }
   document.addEventListener('reset', event => dirty.delete(event.target), true);
@@ -72,21 +76,40 @@ function startCrmReleaseUpdates(){
   }
 
   async function check(force = false){
-    if(checking || !navigator.onLine || document.hidden || window.crmReleaseNavigating) return;
+    if(checking){
+      if(force) status.textContent = 'A verificação já está em andamento. Aguarde alguns segundos.';
+      return;
+    }
+    if(!navigator.onLine){
+      if(force){notice.hidden=false;status.textContent='Sem conexão. Não foi possível consultar a atualização.';}
+      return;
+    }
+    if(document.hidden || window.crmReleaseNavigating) return;
     if(!force && Date.now() - lastProbe < 1500) return;
     checking = true;
     lastProbe = Date.now();
     button.disabled = true;
+    if(force) status.textContent = 'Verificando atualização…';
     try {
       const nonce = Date.now() + '-' + crypto.randomUUID();
       const response = await fetch('./version.json?probe=' + nonce, {cache:'no-store', signal:AbortSignal.timeout(8000)});
-      if(!response.ok) return;
+      if(!response.ok){
+        if(force) status.textContent = 'Não foi possível consultar a versão. Tente novamente em instantes.';
+        return;
+      }
       const {version} = await response.json();
       if(!crmReleasePattern.test(version) || version === crmReleaseVersion){
         if(version === crmReleaseVersion){
           available = null;
           postponed = false;
-          notice.hidden = true;
+          if(force){
+            notice.hidden = false;
+            status.textContent = 'Este terminal já está atualizado.';
+            setTimeout(()=>{if(status.textContent === 'Este terminal já está atualizado.') notice.hidden=true;},3500);
+          } else notice.hidden = true;
+        } else if(force){
+          notice.hidden=false;
+          status.textContent='A versão publicada não pôde ser identificada. Tente novamente em instantes.';
         }
         return;
       }
@@ -108,9 +131,15 @@ function startCrmReleaseUpdates(){
       target.searchParams.set('release', version);
       target.searchParams.set('probe', nonce);
       const shell = await fetch(target, {cache:'no-store', signal:AbortSignal.timeout(12000)});
-      if(!shell.ok) return;
+      if(!shell.ok){
+        if(force) status.textContent = 'A atualização foi localizada, mas não foi possível baixar os arquivos agora.';
+        return;
+      }
       const html = await shell.text();
-      if(!html.includes('<meta name="crm-release" content="' + version + '">')) return;
+      if(!html.includes('<meta name="crm-release" content="' + version + '">')){
+        if(force) status.textContent = 'A atualização foi localizada, mas a página recebida está incompleta. Tente novamente.';
+        return;
+      }
       if(await pendingWork()){
         postponed = true;
         return;
@@ -134,6 +163,10 @@ function startCrmReleaseUpdates(){
       location.replace(target.href);
     }catch{
       // Keep the current release usable while the network or publication is unavailable.
+      if(force){
+        notice.hidden=false;
+        status.textContent='Não foi possível concluir a atualização. Confira a conexão e tente novamente.';
+      }
     }finally{
       checking = false;
       button.disabled = false;
@@ -142,6 +175,8 @@ function startCrmReleaseUpdates(){
 
   button.onclick = () => {
     lastInteraction = 0;
+    notice.hidden = false;
+    status.textContent = 'Verificando atualização…';
     void check(true);
   };
   window.addEventListener('focus', () => void check());

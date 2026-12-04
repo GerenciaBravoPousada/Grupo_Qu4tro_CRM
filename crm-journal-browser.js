@@ -197,8 +197,14 @@ function browserJournalRecoverDialog(directory){
       await crmJournalCheck();
       closeModal();
       toast('Diário ativo neste terminal.');
-    } catch {
-      message.textContent = 'Não foi possível reconectar. Confira a chave e a autorização da pasta. O arquivo foi preservado.';
+    } catch(error) {
+      if(error?.name === 'OperationError'){
+        message.textContent = 'A chave não corresponde ao diário desta pasta. Selecione a pasta original e use a chave de recuperação correspondente. O arquivo foi preservado.';
+      } else if(error?.name === 'NotAllowedError' || error?.name === 'SecurityError'){
+        message.textContent = 'O Chrome não autorizou a leitura e gravação nesta pasta. Reautorize o acesso e tente novamente. O arquivo foi preservado.';
+      } else {
+        message.textContent = 'Não foi possível reconectar. Confira se esta é a pasta original e se há permissão de gravação. O arquivo foi preservado.';
+      }
     } finally {
       submit.disabled = false;
     }
@@ -404,9 +410,17 @@ async function browserJournalRequest(message){
     });
     browserJournalPermission = true;
     return result;
-  } catch {
+  } catch(error) {
     browserJournalPermission = false;
-    browserJournalNotice = '';
+    const guidance = error?.name === 'OperationError'
+      ? 'A chave armazenada neste terminal não confere com o diário selecionado. Escolha a pasta original para reconectar.'
+      : error?.name === 'NotAllowedError' || error?.message === 'Permissão necessária'
+        ? 'O Chrome perdeu a permissão de leitura e gravação do diário. Clique em Criar backup e escolha “Reconectar pasta”.'
+        : error?.message === 'Pasta alterada'
+          ? 'O arquivo desta pasta não corresponde ao diário configurado neste terminal. Selecione a pasta original.'
+          : 'Não foi possível ler ou gravar o diário nesta pasta. Confira a autorização e se o arquivo está acessível.';
+    browserJournalNotice = guidance;
+    if(typeof crmJournalWarning !== 'undefined') crmJournalWarning = guidance;
     return null;
   } finally {browserJournalRender();}
 }
