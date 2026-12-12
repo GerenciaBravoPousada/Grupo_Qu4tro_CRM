@@ -3127,6 +3127,7 @@ async function pullAllFromSupabaseLegacy(){
         password: ru.password,
         role: ru.role,
         houses: ru.houses || [],
+        extraViews: Array.isArray(ru.extra_views) ? ru.extra_views : [],
         active: ru.active !== false,
         createdAt: ru.created_at ? ru.created_at.slice(0,10) : '2026-09-10'
       }));
@@ -3508,6 +3509,7 @@ async function syncWithSupabase(){
         password: u.password,
         role: u.role,
         houses: u.houses,
+        extra_views: Array.isArray(u.extraViews) ? u.extraViews : [],
         active: u.active
       }));
       await sb.from('app_users').upsert(uRows).then(() => {}).catch(() => {});
@@ -3820,12 +3822,98 @@ function loadState(){let s;try{const raw=localStorage.getItem(STORE);s=raw?JSON.
     });
   }
   return s}
-function saveStateToStorage(){
+const STATE_CACHE_DB_NAME = 'grupo_qu4tro_state_cache_v1';
+let stateCacheDbPromise = null;
+let stateCacheUsesIndexedDB = false;
+let stateCacheWritePending = null;
+let stateCacheWriteRunning = false;
+let stateCacheFailureLogged = false;
+let stateHydrationPromise = Promise.resolve();
+
+function openStateCacheDB(){
+  if(typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if(stateCacheDbPromise) return stateCacheDbPromise;
+  stateCacheDbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open(STATE_CACHE_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', {keyPath:'id'});
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error('Falha ao abrir cache local'));
+  });
+  return stateCacheDbPromise;
+}
+
+function queueStateCacheWrite(serialized){
+  stateCacheWritePending = serialized;
+  if(stateCacheWriteRunning) return;
+  stateCacheWriteRunning = true;
+  void (async () => {
+    try {
+      while(stateCacheWritePending !== null){
+        const json = stateCacheWritePending;
+        stateCacheWritePending = null;
+        const db = await openStateCacheDB();
+        if(!db) throw new Error('IndexedDB indisponível');
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('snapshots', 'readwrite');
+          tx.objectStore('snapshots').put({id:'current', json, savedAt:new Date().toISOString()});
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error('Falha ao guardar cache local'));
+          tx.onabort = () => reject(tx.error || new Error('Gravação local cancelada'));
+        });
+        try { localStorage.removeItem(STORE); } catch(_){}
+        stateCacheFailureLogged = false;
+      }
+    } catch(error) {
+      stateCacheWritePending = stateCacheWritePending || serialized;
+      if(!stateCacheFailureLogged){
+        console.warn('Falha ao migrar o cache do CRM para IndexedDB:', error?.name || error);
+        stateCacheFailureLogged = true;
+      }
+    } finally {
+      stateCacheWriteRunning = false;
+    }
+  })();
+}
+
+async function restoreStateCacheFromIndexedDB(){
   try {
-    localStorage.setItem(STORE, JSON.stringify(state));
-  } catch(e){
-    console.warn('Aviso ao salvar estado local:', e);
-    throw new Error('Não foi possível guardar a lista neste aparelho. Libere espaço e tente novamente.');
+    const db = await openStateCacheDB();
+    if(!db) return;
+    const row = await new Promise((resolve, reject) => {
+      const tx = db.transaction('snapshots', 'readonly');
+      const request = tx.objectStore('snapshots').get('current');
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Falha ao ler cache local'));
+    });
+    if(!row?.json) return;
+    const restored = JSON.parse(row.json);
+    if(!restored || typeof restored !== 'object' || !Array.isArray(restored.clients) || !Array.isArray(restored.visits)) return;
+    state = restored;
+    stateCacheUsesIndexedDB = true;
+  } catch(error) {
+    console.warn('Não foi possível restaurar o cache local do CRM:', error?.name || error);
+  }
+}
+
+stateHydrationPromise = restoreStateCacheFromIndexedDB();
+
+function saveStateToStorage(){
+  const serialized = JSON.stringify(state);
+  if(stateCacheUsesIndexedDB){
+    queueStateCacheWrite(serialized);
+    return true;
+  }
+  try {
+    localStorage.setItem(STORE, serialized);
+    return true;
+  } catch(error) {
+    stateCacheUsesIndexedDB = true;
+    console.warn('Cache local grande para o armazenamento simples; migrando para IndexedDB:', error?.name || error);
+    queueStateCacheWrite(serialized);
+    return true;
   }
 }
 function save(){
@@ -4030,6 +4118,10 @@ function isViewAllowedForRole(view, role){
   return false;
 }
 
+function isViewAllowedForUser(view, user){
+  return isViewAllowedForRole(view, user?.role) || (Array.isArray(user?.extraViews) && user.extraViews.includes(view));
+}
+
 function updateNavPermissions(){
   const u = getCurrentUser();
   const role = u ? u.role : 'Master';
@@ -4037,14 +4129,14 @@ function updateNavPermissions(){
   // Visibilidade de botões do menu lateral
   document.querySelectorAll('.nav button[data-view]').forEach(btn => {
     const v = btn.dataset.view;
-    const allowed = isViewAllowedForRole(v, role);
+    const allowed = isViewAllowedForUser(v, u);
     btn.style.display = allowed ? '' : 'none';
   });
 
   // Visibilidade de botões do menu operacional rápido
   document.querySelectorAll('[data-opview]').forEach(btn => {
     const v = btn.dataset.opview;
-    const allowed = isViewAllowedForRole(v, role);
+    const allowed = isViewAllowedForUser(v, u);
     btn.style.display = allowed ? '' : 'none';
   });
 
@@ -4075,7 +4167,7 @@ function go(view){
   const cur = getCurrentUser();
   const role = cur ? cur.role : 'Master';
 
-  if(!isViewAllowedForRole(view, role)){
+  if(!isViewAllowedForUser(view, cur)){
     toast(`Módulo "${view}" não disponível para o perfil ${role}.`);
     const fallback = isRoleAgente(role) ? 'reservations' : (role === 'Atendimento' ? 'checkin' : 'dashboard');
     if(view !== fallback) go(fallback);
@@ -7967,6 +8059,7 @@ function toggleAuthPassword(){
 
 async function handleOverlayLogin(e){
   e.preventDefault();
+  if(typeof stateHydrationPromise !== 'undefined') await stateHydrationPromise;
   const identifier = (el('authOverlayIdentifier')?.value || '').trim();
   const pass = (el('authOverlayPassword')?.value || '').trim();
   const errBox = el('authOverlayError');
@@ -8007,6 +8100,7 @@ async function handleOverlayLogin(e){
           password: ru.password,
           role: ru.role,
           houses: ru.houses || [],
+          extraViews: Array.isArray(ru.extra_views) ? ru.extra_views : [],
           active: ru.active !== false,
           createdAt: ru.created_at ? ru.created_at.slice(0,10) : '2026-09-10'
         }));
@@ -8067,9 +8161,9 @@ function enterCrmSession(user, resumed = null){
   refreshAll();
   const curView = document.querySelector('.view.active');
   const viewId = curView ? curView.id.replace('view-', '') : 'dashboard';
-  if(resumed?.view && isViewAllowedForRole(resumed.view, user.role)){
+  if(resumed?.view && isViewAllowedForUser(resumed.view, user)){
     go(resumed.view);
-  } else if(!isViewAllowedForRole(viewId, user.role)){
+  } else if(!isViewAllowedForUser(viewId, user)){
     go(isRoleAgente(user.role) ? 'reservations' : (user.role === 'Atendimento' ? 'checkin' : 'dashboard'));
   }
   crmStartSession();
