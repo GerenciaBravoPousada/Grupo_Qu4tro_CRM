@@ -3823,12 +3823,21 @@ function loadState(){let s;try{const raw=localStorage.getItem(STORE);s=raw?JSON.
   }
   return s}
 const STATE_CACHE_DB_NAME = 'grupo_qu4tro_state_cache_v1';
+const STATE_CACHE_MODE_KEY = 'grupo_qu4tro_state_cache_mode_v1';
 let stateCacheDbPromise = null;
-let stateCacheUsesIndexedDB = false;
+let stateCacheUsesIndexedDB = (()=>{try{return localStorage.getItem(STATE_CACHE_MODE_KEY)==='indexeddb';}catch(_){return false;}})();
 let stateCacheWritePending = null;
 let stateCacheWriteRunning = false;
 let stateCacheFailureLogged = false;
+let stateCacheHydrationReady = false;
+let stateCacheWriteDeferred = false;
 let stateHydrationPromise = Promise.resolve();
+
+function markStateCacheIndexedDB(){
+  try { localStorage.setItem(STATE_CACHE_MODE_KEY, 'indexeddb'); } catch(_){}
+  try { localStorage.removeItem(STORE); } catch(_){}
+  try { if(localStorage.getItem(STATE_CACHE_MODE_KEY)!=='indexeddb') localStorage.setItem(STATE_CACHE_MODE_KEY, 'indexeddb'); } catch(_){}
+}
 
 function openStateCacheDB(){
   if(typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -3863,7 +3872,7 @@ function queueStateCacheWrite(serialized){
           tx.onerror = () => reject(tx.error || new Error('Falha ao guardar cache local'));
           tx.onabort = () => reject(tx.error || new Error('Gravação local cancelada'));
         });
-        try { localStorage.removeItem(STORE); } catch(_){}
+        markStateCacheIndexedDB();
         stateCacheFailureLogged = false;
       }
     } catch(error) {
@@ -3893,8 +3902,15 @@ async function restoreStateCacheFromIndexedDB(){
     if(!restored || typeof restored !== 'object' || !Array.isArray(restored.clients) || !Array.isArray(restored.visits)) return;
     state = restored;
     stateCacheUsesIndexedDB = true;
+    markStateCacheIndexedDB();
   } catch(error) {
     console.warn('Não foi possível restaurar o cache local do CRM:', error?.name || error);
+  } finally {
+    stateCacheHydrationReady = true;
+    if(stateCacheWriteDeferred){
+      stateCacheWriteDeferred = false;
+      saveStateToStorage();
+    }
   }
 }
 
@@ -3902,6 +3918,10 @@ stateHydrationPromise = restoreStateCacheFromIndexedDB();
 
 function saveStateToStorage(){
   const serialized = JSON.stringify(state);
+  if(!stateCacheHydrationReady){
+    stateCacheWriteDeferred = true;
+    return true;
+  }
   if(stateCacheUsesIndexedDB){
     queueStateCacheWrite(serialized);
     return true;
