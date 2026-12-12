@@ -480,6 +480,7 @@ function isLegacySeedClient(c){
   return false;
 }
 async function crmAutoFlushLocalData(){
+  if(typeof stateHydrationPromise !== 'undefined') await stateHydrationPromise;
   if(isAutoFlushingLocalData) return;
   if(typeof state === 'undefined' || !state || !state.currentUser) return;
   if(typeof navigator !== 'undefined' && !navigator.onLine) {
@@ -778,6 +779,7 @@ async function crmAutoFlushLocalData(){
 window.crmAutoFlushLocalData = crmAutoFlushLocalData;
 
 async function crmStartSession(){
+  if(typeof stateHydrationPromise !== 'undefined') await stateHydrationPromise;
   if(!state.currentUser) return;
   crmPendingReservations=new Set(state.crmPendingScope===crmScopeKey() ? (state.crmPendingReservationIds||[]) : []);
   state.crmPendingScope=crmScopeKey();
