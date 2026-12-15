@@ -1280,6 +1280,8 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
 .reservation-kpis .kpi-cancelled{background:#fff0f0;border-color:#f1cccc}
 .reservation-kpis .kpi-future{background:#fff}
 .reservation-kpis .kpi-chip strong{display:block;margin-top:3px;font-size:20px}
+
+.comm-house-picker{position:relative;min-width:220px}.comm-house-picker>summary{list-style:none}.comm-house-picker>summary::-webkit-details-marker{display:none}.comm-house-picker>summary:after{content:"▾";float:right;margin-left:16px;color:#64748b}.comm-house-picker[open]>summary:after{content:"▴"}.comm-house-options{position:absolute;top:calc(100% + 5px);left:0;min-width:260px;padding:7px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 12px 28px rgba(15,32,42,.18);z-index:30}.comm-house-option{display:flex;align-items:center;gap:8px;padding:8px;border-radius:7px;font-size:12px;color:#13202b;cursor:pointer}.comm-house-option:hover{background:#f3f6f9}.comm-house-option input{accent-color:#132c39}.comm-house-select-all{border-bottom:1px solid #e2e8f0;border-radius:0;margin-bottom:4px;padding-bottom:10px}
 </style>
 <style>
 #crmRefreshBar{align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
@@ -1362,7 +1364,7 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
   <span class="sync-dot online" id="syncDot"></span>
   <span class="sync-text desktop-only" id="syncStatusText">Conectado</span>
   <span class="sync-badge" id="syncPendingBadge" style="display:none">0</span>
-</div><img id="topHouseLogo" class="session-house-logo desktop-only" alt="Casa atual" onerror="this.style.display='none'" onload="this.style.display=''"><div class="session-chip desktop-only"><span>Empresa:</span><select id="sessionHouse" onchange="changeSessionHouse(this.value)"><option value="Bravo Café">Bravo Café</option><option value="Café da Bravo Pousada">Café da Bravo Pousada</option><option value="Íconico">Iconiko Cozinha Japonesa</option><option value="Leña">Leña Casa Italiana</option></select></div><div class="session-chip" id="dashTopPeriodWrap" style="display:inline-flex;align-items:center;gap:6px"><span>Período:</span><select id="dashPeriod" style="border:0;background:transparent;font-weight:700;font-size:12px;color:var(--ink);outline:none;cursor:pointer"><option value="all">Todo o Período</option><option value="today">Hoje</option><option value="yesterday">Ontem</option><option value="7">Últimos 7 dias</option><option value="14">Últimos 14 dias</option><option value="30">Últimos 30 dias</option><option value="60">Últimos 60 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option><option value="custom">📅 Período específico...</option></select></div><button type="button" id="btnCustomPeriodEdit" class="btn ghost" style="display:none;padding:5px 11px;font-size:12px;border:1px solid var(--accent);border-radius:10px;background:#fff8ee;color:#8d642f;font-weight:700;white-space:nowrap" onclick="openCustomPeriodModal()" title="Alterar período específico">📅 <span id="customPeriodBadgeText"></span> ✎</button><button class="btn desktop-only" id="topbarNewCheckinBtn" onclick="go('checkin')" style="display:none">＋ Novo check-in</button><button class="btn primary" id="topbarSearchClientBtn" onclick="go('clients')" style="display:none">⌕ Buscar cliente</button></div></header>
+</div><img id="topHouseLogo" class="session-house-logo desktop-only" alt="Casa atual" onerror="this.style.display='none'" onload="this.style.display=''"><div class="session-chip desktop-only"><span>Empresa:</span><select id="sessionHouse" onchange="changeSessionHouse(this.value)"><option value="Bravo Café">Bravo Café</option><option value="Café da Bravo Pousada">Café da Bravo Pousada</option><option value="Íconico">Iconiko Cozinha Japonesa</option><option value="Leña">Leña Casa Italiana</option></select></div><div class="session-chip" id="dashTopPeriodWrap" style="display:inline-flex;align-items:center;gap:6px"><span>Período:</span><select id="dashPeriod" style="border:0;background:transparent;font-weight:700;font-size:12px;color:var(--ink);outline:none;cursor:pointer"><option value="all">Todo o Período</option><option value="today">Hoje</option><option value="yesterday" selected>Ontem</option><option value="7">Últimos 7 dias</option><option value="14">Últimos 14 dias</option><option value="30">Últimos 30 dias</option><option value="60">Últimos 60 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option><option value="custom">📅 Período específico...</option></select></div><button type="button" id="btnCustomPeriodEdit" class="btn ghost" style="display:none;padding:5px 11px;font-size:12px;border:1px solid var(--accent);border-radius:10px;background:#fff8ee;color:#8d642f;font-weight:700;white-space:nowrap" onclick="openCustomPeriodModal()" title="Alterar período específico">📅 <span id="customPeriodBadgeText"></span> ✎</button><button class="btn desktop-only" id="topbarNewCheckinBtn" onclick="go('checkin')" style="display:none">＋ Novo check-in</button><button class="btn primary" id="topbarSearchClientBtn" onclick="go('clients')" style="display:none">⌕ Buscar cliente</button></div></header>
  <div class="content">
   <div id="crmConflictNotice" style="display:none;padding:12px;background:#fffbeb">Há cadastros com conflito de atualização. As alterações estão preservadas neste aparelho. <button class="btn" onclick="crmReviewConflicts()">Revisar pendências</button></div>
   <div id="crmJournalBanner" class="actions-row" style="align-items:center;margin-bottom:8px;color:#854d0e" hidden>
@@ -1855,8 +1857,11 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
         <button type="button" class="btn" onclick="go('vouchers')" title="Ir para a Central de Vouchers">
           🎟️ Vouchers
         </button>
-        <button type="button" class="btn" onclick="exportCommunicationCSV()" title="Exportar histórico de contatos e check-ins em CSV">
-          ⇩ Exportar CSV
+        <button type="button" class="btn" onclick="exportCommunicationCSV()" title="Baixar contatos únicos do período filtrado para uso no Grupo Qu4tro">
+          ⇩ Exportar CSV do app
+        </button>
+        <button type="button" class="btn" onclick="exportCommunicationKommoCSV()" title="Baixar contatos únicos no modelo de importação do Kommo">
+          ⇩ Exportar para Kommo
         </button>
       </div>
     </div>
@@ -1870,7 +1875,7 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
             <select id="commPeriodFilter" class="control" style="font-size:13px;font-weight:700;padding:9px 12px;color:#000;border:1.5px solid #cbd5e1" onchange="handleCommPeriodFilterChange()">
               <option value="today">Hoje</option>
               <option value="yesterday">Ontem</option>
-              <option value="7" selected>Últimos 7 dias</option>
+              <option value="7">Últimos 7 dias</option>
               <option value="14">Últimos 14 dias</option>
               <option value="30">Últimos 30 dias</option>
               <option value="all">Todo o histórico</option>
@@ -1881,15 +1886,18 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;flex-direction:column;gap:5px;min-width:220px">
           <label style="font-size:12px;font-weight:750;color:#000">Casa / Estabelecimento:</label>
-          <select id="commHouseFilter" class="control" style="font-size:13px;font-weight:700;padding:9px 12px;color:#000;border:1.5px solid #cbd5e1" onchange="renderCommunication()">
-            <option value="all">Todas as casas</option>
-            <option value="Bravo Café">Bravo Café</option>
-            <option value="Café da Bravo Pousada">Café da Bravo Pousada</option>
-            <option value="Íconico">Iconiko Cozinha Japonesa</option>
-            <option value="Leña">Leña Casa Italiana</option>
-          </select>
+          <details id="commHousePicker" class="comm-house-picker">
+            <summary id="commHouseSummary" class="control" style="font-size:13px;font-weight:700;padding:9px 12px;color:#000;border:1.5px solid #cbd5e1;cursor:pointer;white-space:nowrap">Todas as casas</summary>
+            <div id="commHouseOptions" class="comm-house-options">
+              <label class="comm-house-option comm-house-select-all"><input type="checkbox" data-comm-house-all onchange="toggleCommAllHouses(this)"> <strong>Selecionar todas as autorizadas</strong></label>
+              <label class="comm-house-option" data-comm-house-row="Bravo Café"><input type="checkbox" value="Bravo Café" onchange="toggleCommHouse(this)"> Bravo Café</label>
+              <label class="comm-house-option" data-comm-house-row="Café da Bravo Pousada"><input type="checkbox" value="Café da Bravo Pousada" onchange="toggleCommHouse(this)"> Café da Bravo Pousada</label>
+              <label class="comm-house-option" data-comm-house-row="Íconico"><input type="checkbox" value="Íconico" onchange="toggleCommHouse(this)"> Iconiko Cozinha Japonesa</label>
+              <label class="comm-house-option" data-comm-house-row="Leña"><input type="checkbox" value="Leña" onchange="toggleCommHouse(this)"> Leña Casa Italiana</label>
+            </div>
+          </details>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:5px">
@@ -9948,9 +9956,10 @@ function setCommKpiFilter(filterKey){
 function getVisitClient(v){
   if(!v) return null;
   const clients = Array.isArray(state.clients) ? state.clients : [];
-  if(v.clientId){
-    const found = clients.find(c => c.id === v.clientId);
-    if(found) return found;
+  const linkedId=v.clientId||v.customerId||v.customer_id;
+  if(linkedId){
+    const found=clients.find(c=>c.id===linkedId);
+    if(found)return found;
   }
   if(v.phone){
     const dPhone = digits(v.phone);
@@ -9991,8 +10000,9 @@ function renderCommunication(){
   const tbody = el('commTableBody');
   if(!tbody) return;
 
-  const period = el('commPeriodFilter')?.value || '7';
-  const house = el('commHouseFilter')?.value || 'all';
+  const period = el('commPeriodFilter')?.value || 'yesterday';
+  const selectedHouses = getCommSelectedHouses();
+  syncCommHousePicker();
   const voucherFilter = el('commVoucherStatusFilter')?.value || 'all';
   const segmentFilter = el('commSegmentFilter')?.value || 'all';
   const query = (el('commSearch')?.value || '').toLowerCase().trim();
@@ -10001,9 +10011,7 @@ function renderCommunication(){
 
   const now = new Date();
   const tStr = today();
-  const yesterdayDate = new Date();
-  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yStr = yesterdayDate.toISOString().slice(0, 10);
+  const yStr = getLocalDateStr(-1);
 
   let rawVisits = Array.isArray(state.visits) ? [...state.visits] : [];
 
@@ -10023,9 +10031,7 @@ function renderCommunication(){
   });
 
   const periodFilteredVisits = rawVisits.filter(v => {
-    if(house !== 'all'){
-      if(normalizeHouseKey(v.house) !== normalizeHouseKey(house)) return false;
-    }
+    if(!selectedHouses.includes(normalizeHouseKey(v.house))) return false;
     const d = v.date ? v.date.slice(0, 10) : '';
     if(!d) return false;
 
@@ -10914,46 +10920,176 @@ function openIssueVoucherModalForClient(clientId, clientName, clientPhone, house
   openCommunicationModal(clientId, '', vch.id, 'voucher');
 }
 
-function exportCommunicationCSV(){
-  const tbody = el('commTableBody');
-  if(!tbody) return;
+const COMM_HOUSE_OPTIONS = [
+  {key:'Bravo Café', label:'Bravo Café'},
+  {key:'Café da Bravo Pousada', label:'Café da Bravo Pousada'},
+  {key:'Íconico', label:'Iconiko Cozinha Japonesa'},
+  {key:'Leña', label:'Leña Casa Italiana'}
+];
+let commHouseSelectionScope = '';
+let commHouseSelection = new Set();
 
-  const allowed = new Set(crmScopeHouses());
-  const rows = (state.visits || []).filter(visit=>allowed.has(normalizeHouseKey(visit.house)));
-  const full = choosePhoneExport('Comunicação',rows.length);
-  let csv = '\ufeffData;Horario;Casa;Cliente;Telefone;Mesa;Voucher_Codigo;Voucher_Status;Voucher_Desconto;Status_WhatsApp;Total_Mensagens_Enviadas;Ultima_Mensagem_Data\n';
-
-  rows.forEach(v => {
-    if(!v) return;
-    const client = getVisitClient(v);
-    const vchs = getVisitVouchers(v, client);
-    const comms = getVisitCommunications(v, client);
-    const vch = vchs[0] || null;
-    const lastCm = comms[0] || null;
-
-    const dt = v.date || '';
-    const hr = v.arrival || '';
-    const h = v.house || '';
-    const name = (v.name || (client ? client.name : '')).replace(/;/g, ' ');
-    const phone = (full ? fmtPhone : maskClientPhone)(v.phone || (client ? client.phone : ''));
-    const table = v.table || '';
-    const vCode = vch ? vch.code : '';
-    const vStatus = vch ? vch.status : '';
-    const vDisc = vch ? `${vch.discountPercent||12}%` : '';
-    const wppStatus = comms.length > 0 ? 'Enviado' : 'Pendente';
-    const totalComms = comms.length;
-    const lastCmDate = lastCm ? lastCm.sentAt : '';
-
-    csv += `"${dt}";"${hr}";"${h}";"${name}";"${phone}";"${table}";"${vCode}";"${vStatus}";"${vDisc}";"${wppStatus}";"${totalComms}";"${lastCmDate}"\n`;
+function getCommHouseScope(){
+  return [...new Set((typeof crmScopeHouses==='function' ? crmScopeHouses() : [])
+    .map(normalizeHouseKey).filter(h=>COMM_HOUSE_OPTIONS.some(o=>normalizeHouseKey(o.key)===h)))];
+}
+function getCommSelectedHouses(){
+  const allowed=getCommHouseScope();
+  const scopeKey=allowed.join('|');
+  if(commHouseSelectionScope!==scopeKey){
+    commHouseSelectionScope=scopeKey;
+    commHouseSelection=new Set(allowed);
+  }
+  return allowed.filter(h=>commHouseSelection.has(h));
+}
+function syncCommHousePicker(){
+  const details=el('commHousePicker');
+  if(!details)return;
+  const allowed=getCommHouseScope();
+  getCommSelectedHouses();
+  details.querySelectorAll('[data-comm-house-row]').forEach(row=>{
+    const key=normalizeHouseKey(row.dataset.commHouseRow);
+    row.style.display=allowed.includes(key)?'flex':'none';
+    const input=row.querySelector('input');
+    if(input) input.checked=commHouseSelection.has(key);
   });
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `grupo_qu4tro_relatorio_comunicacao_${today()}.csv`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast('✓ Relatório de Comunicação exportado com sucesso.');
+  const selected=getCommSelectedHouses();
+  const allBox=details.querySelector('[data-comm-house-all]');
+  if(allBox){allBox.checked=allowed.length>0&&selected.length===allowed.length;allBox.indeterminate=selected.length>0&&selected.length<allowed.length;}
+  const summary=el('commHouseSummary');
+  if(summary){
+    if(!selected.length) summary.textContent='Selecione ao menos uma casa';
+    else if(selected.length===allowed.length) summary.textContent='Todas as casas autorizadas ('+selected.length+')';
+    else summary.textContent=selected.map(h=>COMM_HOUSE_OPTIONS.find(o=>normalizeHouseKey(o.key)===h)?.label||h).join(', ');
+  }
+}
+function toggleCommHouse(input){
+  const key=normalizeHouseKey(input.value);
+  if(input.checked) commHouseSelection.add(key); else commHouseSelection.delete(key);
+  syncCommHousePicker();
+  renderCommunication();
+}
+function toggleCommAllHouses(input){
+  const allowed=getCommHouseScope();
+  commHouseSelection=input.checked?new Set(allowed):new Set();
+  syncCommHousePicker();
+  renderCommunication();
+}
+function commUniqueVisits(visits){
+  const seen=new Set();
+  return visits.filter(v=>{
+    if(!v)return false;
+    const k=v.id||[normalizeHouseKey(v.house),v.date,v.phone,v.arrival].join('|');
+    if(seen.has(k))return false;
+    seen.add(k);return true;
+  });
+}
+function commDateMatches(date,period,start,end){
+  if(!date)return false;
+  const d=String(date).slice(0,10), t=today();
+  if(period==='today')return d===t;
+  if(period==='yesterday')return d===getLocalDateStr(-1);
+  if(period==='custom')return (!start||d>=start)&&(!end||d<=end);
+  if(period==='all')return true;
+  const days=['7','14','30'].includes(period)?Number(period):7;
+  const diff=Math.round((new Date(t+'T12:00:00')-new Date(d+'T12:00:00'))/86400000);
+  return diff>=0&&diff<=days;
+}
+function getCommExportContacts(){
+  const allowed=new Set(getCommHouseScope());
+  const selected=new Set(getCommSelectedHouses().filter(h=>allowed.has(h)));
+  const period=el('commPeriodFilter')?.value||'yesterday';
+  const start=el('commStartDate')?.value||'', end=el('commEndDate')?.value||'';
+  const visits=commUniqueVisits(Array.isArray(state.visits)?state.visits:[]).filter(v=>
+    selected.has(normalizeHouseKey(v.house))&&commDateMatches(v.date,period,start,end)
+  );
+  const grouped=new Map();
+  for(const v of visits){
+    const client=getVisitClient(v);
+    const id=client?.id||v.customerId||v.customer_id||v.clientId;
+    let phone=digits(client?.phone||v.phone||'');
+    if(phone==='0'||/^0+$/.test(phone)) phone='';
+    if((phone.length===12||phone.length===13)&&phone.startsWith('55'))phone=phone.slice(2);
+    const name=client?.name||v.name||'';
+    const nameKey=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+    const key=id?'id:'+id:(phone?'phone:'+phone:'name:'+nameKey);
+    if(!grouped.has(key))grouped.set(key,{client,name,phone,visits:[]});
+    const contact=grouped.get(key);
+    if(!contact.client&&client)contact.client=client;
+    if(!contact.name&&name)contact.name=name;
+    if(!contact.phone&&phone)contact.phone=phone;
+    contact.visits.push(v);
+  }
+  return [...grouped.values()].map(contact=>{
+    const visits=contact.visits.slice().sort((a,b)=>
+      String(a.date||'').localeCompare(String(b.date||''))||String(a.arrival||'').localeCompare(String(b.arrival||'')));
+    const latest=visits[visits.length-1]||{};
+    const houses=[...new Set(visits.map(v=>normalizeHouseKey(v.house)))];
+    const people=visits.reduce((sum,v)=>sum+(Number(v.peopleCount??v.people??v.guests)||0),0);
+    return {
+      ...contact,
+      name:contact.client?.name||contact.name||'',
+      phone:contact.client?.phone||contact.phone||'',
+      email:contact.client?.email||contact.client?.emailPersonal||contact.client?.emailBusiness||'',
+      houses:houses.map(h=>COMM_HOUSE_OPTIONS.find(o=>normalizeHouseKey(o.key)===h)?.label||h),
+      firstVisit:visits[0]?.date||'',
+      lastVisit:latest.date||'',
+      lastTime:latest.arrival||'',
+      lastTable:latest.table||'',
+      visitCount:visits.length,
+      people
+    };
+  }).sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
+}
+function commExportAllowed(){
+  const user=(state.users||[]).find(u=>u.active&&u.id===state.currentUser);
+  const role=user?.role||'';
+  const ok=role==='Master'||role==='Gerente'||isRoleAgente(role);
+  if(!ok){toast('A exportação de contatos está disponível para Master, Gerência e agentes de reservas.');return false;}
+  return true;
+}
+function commCsvCell(value){
+  return '"'+String(value??'').replace(/"/g,'""').replace(/[\r\n]+/g,' ')+'"';
+}
+function downloadCommCsv(filename,headers,rows){
+  const csv='\ufeff'+[headers,...rows].map(row=>row.map(commCsvCell).join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function auditCommExport(type,contacts){
+  const byHouse=new Map();
+  contacts.forEach(c=>c.houses.forEach(h=>byHouse.set(normalizeHouseKey(h),(byHouse.get(normalizeHouseKey(h))||0)+1)));
+  if(typeof notePhoneAudit==='function'){
+    if(byHouse.size)for(const [house,count] of byHouse)notePhoneAudit('Exportação de contatos '+type,house,count);
+    else notePhoneAudit('Exportação de contatos '+type,getSessionHouse(),contacts.length);
+  }
+  if(typeof notePhoneAuditRate==='function')notePhoneAuditRate('Exportações repetidas em 5 minutos',3);
+}
+function exportCommunicationCSV(){
+  if(!commExportAllowed())return;
+  const contacts=getCommExportContacts();
+  if(!contacts.length){toast('Nenhum contato encontrado para o período e as casas selecionadas.');return;}
+  auditCommExport('CSV do app',contacts);
+  const headers=['Nome','Telefone','E-mail','Casas no período','Primeira visita','Última visita','Horário da última visita','Última mesa','Visitas no período','Pessoas atendidas'];
+  const rows=contacts.map(c=>[c.name,c.phone,c.email,c.houses.join(', '),c.firstVisit,c.lastVisit,c.lastTime,c.lastTable,c.visitCount,c.people]);
+  downloadCommCsv('grupo_qu4tro_contatos_'+today()+'.csv',headers,rows);
+  toast('✓ '+contacts.length+' contatos únicos exportados para o Grupo Qu4tro.');
+}
+function exportCommunicationKommoCSV(){
+  if(!commExportAllowed())return;
+  const contacts=getCommExportContacts();
+  if(!contacts.length){toast('Nenhum contato encontrado para o período e as casas selecionadas.');return;}
+  auditCommExport('CSV Kommo',contacts);
+  const headers=['Nome completo','Celular (contato)','E-mail pessoal (contato)','Tag do contato','Nota do contato'];
+  const rows=contacts.map(c=>[
+    c.name,c.phone,c.email,
+    ['Grupo Qu4tro',...c.houses].join(', '),
+    'Visitas no período: '+c.visitCount+'; Casas: '+c.houses.join(', ')+'; Última visita: '+c.lastVisit+(c.lastTime?' às '+c.lastTime:'')
+  ]);
+  downloadCommCsv('kommo_contatos_'+today()+'.csv',headers,rows);
+  toast('✓ '+contacts.length+' contatos únicos exportados para o Kommo.');
 }
 
 function renderVouchers(){
