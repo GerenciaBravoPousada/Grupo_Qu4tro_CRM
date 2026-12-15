@@ -5045,12 +5045,9 @@ function getAuditSnapshot(eventType = 'APP_CLOSED', verifiedPending = null){
   const todayVisits = (state?.visits || []).filter(v => (v.date === todayStr || normalizeDateIso(v.date) === todayStr));
   const houseVisits = house === 'all' ? todayVisits : todayVisits.filter(v => normalizeHouseKey(v.house) === normalizeHouseKey(house));
   
-  let pendingItems = [];
-  try {
-    pendingItems = JSON.parse(localStorage.getItem('qu4tro_crm_outbox_queue') || '[]');
-  } catch(e){}
-  
-  const pendingCount = Math.max(pendingItems.length,crmMemoryOutbox.size,verifiedPending ?? 0);
+  // Usa a Outbox ativa (IndexedDB + qu4tro_outbox_queue_v1), contada no heartbeat.
+  // A chave qu4tro_crm_outbox_queue pertence ao formato antigo e não é processada pelo sincronizador atual.
+  const pendingCount = Math.max(crmMemoryOutbox.size, verifiedPending ?? 0);
   const unsyncedVisits = houseVisits.filter(v => !v.syncedToSupabase).length;
   const totalPending = Math.max(pendingCount, unsyncedVisits) || (verifiedPending === null ? null : 0);
   
@@ -7077,6 +7074,32 @@ async function syncAttendanceVisit(sb,visit,payload){
     }
   }
   const result = await sb.rpc('crm_confirm_attendance',{payload,origin_kind:kind,origin_id:id});
+  if(result.error?.code === 'P0002' && /query returned no rows/i.test(result.error.message || '')){
+    // A origem (reserva/fila) foi removida ou nunca chegou à nuvem. Preserve o check-in
+    // usando o mesmo UUID; crm_save_visit faz upsert por ID e não cria duplicata em retry.
+    const existing = await sb.from('visits').select('id').eq('id',visit.id).maybeSingle();
+    if(existing.error) return {error:existing.error};
+    if(!existing.data){
+      const saved = await sb.rpc('crm_save_visit',{payload});
+      if(saved.error) return saved;
+    }
+    const recovered = {visit_id:visit.id,source_missing:true};
+    try {
+      if(kind === 'waitlist'){
+        const entry = (state.waitlist || []).find(w => w.id === id);
+        if(entry) recovered.queue = {...entry,status:'Atendido',visitId:visit.id,seatedAt:visit.arrival,table:visit.table};
+        recovered.queue_revision = entry?.cloudRevision;
+      }
+      await applyPilotAttendance(visit.attendanceOrigin,recovered);
+    } catch(error){
+      console.warn('[Check-in] Origem ausente; check-in salvo, mas atualização visual da origem falhou.');
+    }
+    if(!window.__crmAttendanceOriginWarningShown){
+      window.__crmAttendanceOriginWarningShown = true;
+      toast('Check-in sincronizado; a reserva/fila de origem não foi localizada. Revise essa vinculação.','warn');
+    }
+    return {data:recovered,error:null};
+  }
   if(!result.error && !result.data?.visit_id) return {error:new Error('Confirmação sem identificação de visita')};
   if(!result.error){
     if(result.data.visit_id !== visit.id){
