@@ -7715,6 +7715,7 @@ function renderReservations(){
       <td>
         <div class="actions-row">
           <button type="button" class="iconbtn" style="color:#15803d;background:#f0fdf4;border:1px solid #bbf7d0;font-weight:700" onclick="openReservationWhatsApp('${r.id}')" title="Conversar com ${esc(r.name)} no WhatsApp">💬 WhatsApp</button>
+          <button type="button" class="iconbtn" onclick="openReservationSummary('${r.id}')" title="Copiar resumo para o grupo">Copiar resumo</button>
           <button type="button" class="iconbtn" onclick="openEditReservation('${r.id}')" title="Editar dados da reserva">✏️ Editar</button>
           <button type="button" class="iconbtn crm-confirm-action" onclick="convertReservation('${r.id}')" ${outcome.visit || r.status === 'Cancelada' || normalizeDateIso(r.date) !== getLocalDateStr(0) ? 'disabled' : ''} title="Registrar chegada de hoje">Check-in</button>
           <button type="button" class="iconbtn" onclick="openReservationAttendance('${r.id}')">Conferir presença</button>
@@ -7780,6 +7781,49 @@ if(el('resCreatedCustomEnd')) {
   el('resCreatedCustomEnd').oninput = renderReservations;
 }
 
+function reservationSummaryText(r){
+  const iso = normalizeDateIso(r.date);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? new Date(iso + 'T12:00:00') : null;
+  const weekdays = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+  const dateLabel = date && !isNaN(date.getTime()) ? weekdays[date.getDay()] + ' ' + fmtDate(iso) : fmtDate(r.date);
+  const time = String(r.time || '').trim();
+  const timeLabel = /^\d{1,2}:\d{2}$/.test(time) ? (time.endsWith(':00') ? time.slice(0,-3) + 'h' : time.replace(':','h')) : (time || 'Não informada');
+  const people = Number(r.people) || 0;
+  const words = ['zero','uma','duas','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove','vinte'];
+  const peopleLabel = words[people] ? people + ' (' + words[people] + ')' : String(people);
+  const notes = ReservationAttendance.clean(r.notes).replace(/\[CRIADA_EM:[^\]]*\]/g,'').trim();
+  return [
+    'ATENÇÃO! Nova Reserva para ' + houseLabel(normalizeHouseKey(r.house)),
+    'Data: *' + dateLabel + '*',
+    'Hora prevista: *' + timeLabel + '*',
+    'Em nome de: *' + (r.name || 'Não informado') + '*',
+    'Número de pessoas: *' + peopleLabel + '*',
+    'Status: *' + (r.status || 'Pendente') + '*',
+    ...(notes ? ['Observações:', notes] : [])
+  ].join('\n');
+}
+function openReservationSummary(id){
+  const r = state.reservations.find(x => x.id === id);
+  if(!r) return;
+  el('modalTitle').textContent = 'Resumo para o grupo';
+  el('modalBody').innerHTML = '<p>Copie o texto e cole no grupo do WhatsApp.</p><textarea id="reservationSummaryText" readonly style="width:100%;min-height:230px;box-sizing:border-box"></textarea><div class="form-actions"><button type="button" class="btn" onclick="closeModal()">Fechar</button><button type="button" class="btn primary" onclick="copyReservationSummary()">Copiar texto</button></div>';
+  el('reservationSummaryText').value = reservationSummaryText(r);
+  el('modal').classList.add('show');
+}
+async function copyReservationSummary(){
+  const field = el('reservationSummaryText');
+  if(!field) return;
+  try {
+    if(!navigator.clipboard) throw new Error('Clipboard indisponível');
+    await navigator.clipboard.writeText(field.value);
+    closeModal();
+    toast('Resumo copiado.');
+  } catch(_) {
+    field.focus(); field.select();
+    if(document.execCommand('copy')) { closeModal(); toast('Resumo copiado.'); }
+    else toast('Texto selecionado. Pressione Ctrl+C para copiar.');
+  }
+}
 function openReservationWhatsApp(id){
   const r = state.reservations.find(x => x.id === id);
   if(!r) return;
