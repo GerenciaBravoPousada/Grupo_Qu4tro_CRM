@@ -1,5 +1,5 @@
 /* Service Worker para GRUPO QU4TRO CRM - PWA Offline-First */
-const CACHE_NAME = 'qu4tro-crm-release-2';
+const CACHE_NAME = 'qu4tro-crm-release-3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
