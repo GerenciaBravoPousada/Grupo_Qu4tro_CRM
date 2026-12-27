@@ -860,3 +860,21 @@ async function crmReviewConflicts(){
   }
   crmShowConflictNotice();
 }
+
+
+/* Reopen the cached Outbox connection if the browser closed it. Never alter queued records here. */
+document.addEventListener('DOMContentLoaded', () => {
+  const originalOpenOutboxDB = window.openOutboxDB;
+  if (typeof originalOpenOutboxDB !== 'function') return;
+  window.openOutboxDB = function() {
+    if (outboxDbInstance) {
+      try {
+        outboxDbInstance.transaction('outbox', 'readonly');
+        return Promise.resolve(outboxDbInstance);
+      } catch (_) {
+        outboxDbInstance = null;
+      }
+    }
+    return originalOpenOutboxDB();
+  };
+}, { once: true });
