@@ -1330,7 +1330,7 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
   </div>
 </div>
 
-<div class="public-reg" id="publicRegistration"><div class="public-wrap"><div class="public-brand"><img id="publicHouseLogo" class="public-brand-logo" alt="Logo da casa" onerror="this.style.display='none'" onload="this.style.display=''"><strong>GRUPO QU4TRO</strong><div style="font-size:12px;opacity:.75;margin-top:3px" id="publicHouseTop"></div></div><div class="public-card" id="publicCard"><div class="house-pill" id="publicHousePill"></div><h1>Faça seu cadastro</h1><p class="lead">Enquanto nossa equipe verifica sua mesa, preencha seus dados. É rápido e evita que você precise informar tudo na recepção.</p><form id="publicForm"><div class="field" id="pubNameField"><label>Nome e sobrenome *</label><input id="pubName" autocomplete="name" placeholder="Ex.: Gabriel Sá" required><div class="field-help">Informe pelo menos nome + segundo nome, usando somente letras.</div><div class="field-error" id="pubNameError"></div></div><div class="field" id="pubPhoneField" style="margin-top:13px"><label>Telefone completo *</label><input id="pubPhone" inputmode="tel" autocomplete="tel" placeholder="(22) 99999-9999" required><div class="field-help">Inclua DDD. Números brasileiros são salvos com código do país +55.</div><div class="field-error" id="pubPhoneError"></div></div><div class="field" style="margin-top:13px"><label>Como conheceu a casa?</label><select id="pubSource"><option value="">Selecione</option><option>Instagram</option><option>Google</option><option>Indicação</option><option>Passagem/Passante</option><option>Influencer / Parceria MKT</option><option>TikTok</option><option>Já conhecia a casa</option><option>Outro</option></select></div><div class="field" style="margin-top:13px" id="pubPriorityField"><label>Prioridade de atendimento (opcional)</label><div class="pub-prio-switch"><label class="pub-prio-btn"><input type="radio" name="pubHasPriority" value="nao" checked onchange="togglePubPriorityOptions(this.value==='sim')"> <span>Não</span></label><label class="pub-prio-btn"><input type="radio" name="pubHasPriority" value="sim" onchange="togglePubPriorityOptions(this.value==='sim')"> <span>Sim</span></label></div><div id="pubPriorityOptionsWrap" style="display:none;margin-top:12px;padding:12px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px"><div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px">Selecione uma das opções abaixo:</div><div class="priority-checkbox-group"><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value="Gestante"> <span>🤰 Gestante</span></label><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value="Idoso"> <span>🧓 Idoso</span></label><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value="PCD"> <span>♿ PCD</span></label><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value='Com Criança "no colo"'> <span>👶 Com Criança "no colo"</span></label></div><div class="field-help" style="margin-top:8px">Selecione 1 opção para atendimento preferencial na recepção.</div></div></div><div class="privacy-note">Os dados são utilizados para identificação do cadastro e histórico de relacionamento com a casa. Este protótipo armazena as informações somente neste navegador.</div><button class="btn gold" style="width:100%;justify-content:center;margin-top:16px;padding:13px" type="submit">Concluir cadastro</button></form></div></div></div>
+<div class="public-reg" id="publicRegistration"><div class="public-wrap"><div class="public-brand"><img id="publicHouseLogo" class="public-brand-logo" alt="Logo da casa" onerror="this.style.display='none'" onload="this.style.display=''"><strong>GRUPO QU4TRO</strong><div style="font-size:12px;opacity:.75;margin-top:3px" id="publicHouseTop"></div></div><div class="public-card" id="publicCard"><div class="house-pill" id="publicHousePill"></div><h1>Faça seu cadastro</h1><p class="lead">Enquanto nossa equipe verifica sua mesa, preencha seus dados. É rápido e evita que você precise informar tudo na recepção.</p><form id="publicForm"><div class="field" id="pubNameField"><label>Nome e sobrenome *</label><input id="pubName" autocomplete="name" placeholder="Ex.: Gabriel Sá" required><div class="field-help">Informe pelo menos nome + segundo nome, usando somente letras.</div><div class="field-error" id="pubNameError"></div></div><div class="field" id="pubPhoneField" style="margin-top:13px"><label>Telefone completo *</label><input id="pubPhone" inputmode="tel" autocomplete="tel" placeholder="(22) 99999-9999" required><div class="field-help">Inclua DDD. Números brasileiros são salvos com código do país +55.</div><div class="field-error" id="pubPhoneError"></div></div><div class="field" style="margin-top:13px"><label>Número de pessoas *</label><input id="pubPeople" type="number" inputmode="numeric" min="1" max="50" step="1" placeholder="Ex.: 2" required><div class="field-help">Informe quantas pessoas estão aguardando.</div></div><div class="field" style="margin-top:13px"><label>Como conheceu a casa?</label><select id="pubSource"><option value="">Selecione</option><option>Instagram</option><option>Google</option><option>Indicação</option><option>Passagem/Passante</option><option>Influencer / Parceria MKT</option><option>TikTok</option><option>Já conhecia a casa</option><option>Outro</option></select></div><div class="field" style="margin-top:13px" id="pubPriorityField"><label>Prioridade de atendimento (opcional)</label><div class="pub-prio-switch"><label class="pub-prio-btn"><input type="radio" name="pubHasPriority" value="nao" checked onchange="togglePubPriorityOptions(this.value==='sim')"> <span>Não</span></label><label class="pub-prio-btn"><input type="radio" name="pubHasPriority" value="sim" onchange="togglePubPriorityOptions(this.value==='sim')"> <span>Sim</span></label></div><div id="pubPriorityOptionsWrap" style="display:none;margin-top:12px;padding:12px;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:12px"><div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px">Selecione uma das opções abaixo:</div><div class="priority-checkbox-group"><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value="Gestante"> <span>🤰 Gestante</span></label><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value="Idoso"> <span>🧓 Idoso</span></label><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value="PCD"> <span>♿ PCD</span></label><label class="priority-pill-toggle"><input type="radio" name="pubPriority" value='Com Criança "no colo"'> <span>👶 Com Criança "no colo"</span></label></div><div class="field-help" style="margin-top:8px">Selecione 1 opção para atendimento preferencial na recepção.</div></div></div><div class="privacy-note">Os dados são utilizados para identificação do cadastro e histórico de relacionamento com a casa. Este protótipo armazena as informações somente neste navegador.</div><button class="btn gold" style="width:100%;justify-content:center;margin-top:16px;padding:13px" type="submit">Concluir cadastro</button></form></div></div></div>
 <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -9707,9 +9707,9 @@ function renderPublicVoucherSuccessScreen(client, houseKey, voucher, reviewUrl){
   el('publicCard').innerHTML = `
     <div class="success-box public-voucher-box">
       <div style="font-size:38px;margin-bottom:4px">🎉</div>
-      <h2 style="margin:4px 0 6px;color:#0f172a;font-size:22px">Obrigado pela visita, ${firstName}!</h2>
+      <h2 style="margin:4px 0 6px;color:#0f172a;font-size:22px">Pré-check-in recebido, ${firstName}!</h2>
       <p style="font-size:13.5px;color:#475569;margin-bottom:14px;line-height:1.4">
-        Seu check-in no <strong>${houseName}</strong> foi registrado. Conforme prometido, você ganhou um presente especial:
+        Seu pré-check-in no <strong>${houseName}</strong> foi confirmado e você entrou na fila de espera. Aguarde a chamada da equipe. Conforme prometido, você ganhou um presente especial:
       </p>
 
       <!-- VOUCHER TICKET CARD -->
@@ -11988,10 +11988,27 @@ function initPublicMode(house){
   house=(house||'').toLowerCase();
   if(house==='bravocafe'||house==='cafedabravopousada'||house==='bravo'||house.includes('cafe'))house='cafe';
   if(house==='leña')house='lena';
-  if(house.includes('pousada')||house==='cafedabravopousada')house='cafedabravopousada'; if(!['lena','iconiko','cafe','cafedabravopousada'].includes(house))return;document.querySelector('.app').style.display='none';const pr=el('publicRegistration');pr.className='public-reg show house-'+(house==='cafedabravopousada'?'cafepousada':house);const key=house==='cafedabravopousada'?'Café da Bravo Pousada':(house==='lena'?'Leña':(house==='iconiko'?'Íconico':'Bravo Café')),b=getHouseBranding(key);el('publicHouseLogo').src=b.logo;el('publicHouseTop').textContent='Cadastro • '+b.label;el('publicHousePill').textContent=b.label.toUpperCase();el('publicForm').dataset.house=key;el('pubName').value='';el('pubPhone').value='';el('pubSource').value='';const prioNo=document.querySelector('input[name="pubHasPriority"][value="nao"]');if(prioNo)prioNo.checked=true;togglePubPriorityOptions(false);el('publicCard').querySelector('h1').textContent='Faça seu cadastro';el('publicForm').style.display='block';startPublicMediaIntro(key)}
+  if(house.includes('pousada')||house==='cafedabravopousada')house='cafedabravopousada'; if(!['lena','iconiko','cafe','cafedabravopousada'].includes(house))return;document.querySelector('.app').style.display='none';const pr=el('publicRegistration');pr.className='public-reg show house-'+(house==='cafedabravopousada'?'cafepousada':house);const key=house==='cafedabravopousada'?'Café da Bravo Pousada':(house==='lena'?'Leña':(house==='iconiko'?'Íconico':'Bravo Café')),b=getHouseBranding(key);el('publicHouseLogo').src=b.logo;el('publicHouseTop').textContent='Cadastro • '+b.label;el('publicHousePill').textContent=b.label.toUpperCase();el('publicForm').dataset.house=key;el('pubName').value='';el('pubPhone').value='';if(el('pubPeople'))el('pubPeople').value='';el('pubSource').value='';const prioNo=document.querySelector('input[name="pubHasPriority"][value="nao"]');if(prioNo)prioNo.checked=true;togglePubPriorityOptions(false);el('publicCard').querySelector('h1').textContent='Faça seu cadastro';el('publicForm').style.display='block';startPublicMediaIntro(key)}
 function leavePublicMode(){el('publicRegistration').classList.remove('show');document.querySelector('.app').style.display='grid';history.replaceState(null,'',location.pathname);go('qrcodes')}
 function markField(fieldId,errorId,msg){const f=el(fieldId),err=el(errorId);f.classList.toggle('invalid',!!msg);if(err)err.textContent=msg||''}
-function submitPublicRegistration(e){
+async function enqueuePublicQrWaitlist({clientId=null,name,phone,house,people,priorities=[],pendingDuplicateId=null}){
+  const form=el('publicForm');
+  if(!form)return false;
+  const id=form.dataset.preCheckinId ||= 'W-'+generateUUID();
+  const existing=(state.waitlist||[]).find(entry=>entry.id===id);
+  if(existing)return true;
+  const createdAt=Number(form.dataset.preCheckinCreatedAt ||= Date.now());
+  const entry={
+    id,clientId,name,phone,people,house,preference:'',priorities:[...priorities],
+    notes:'Pré-check-in pelo QR Code',status:'Aguardando',createdAt,
+    timeRegistered:form.dataset.preCheckinTime ||= currentClock(),
+    calledAt:null,seatedAt:null,table:'',waitDurationMinutes:null,
+    source:'QR Code online',pendingDuplicateId
+  };
+  try{return await persistWaitlistEntry(entry)}
+  catch(err){console.warn('[QR Code] Falha ao adicionar à fila de espera',err?.code||err?.name);toast('Não foi possível confirmar sua entrada na fila. Tente novamente.');return false}
+}
+async function submitPublicRegistration(e){
   e.preventDefault();
   const house=el('publicForm').dataset.house,nv=validateClientName(el('pubName').value),pv=validatePhone(el('pubPhone').value);
   markField('pubNameField','pubNameError',nv.ok?'':nv.msg);
@@ -12007,6 +12024,11 @@ function submitPublicRegistration(e){
     return;
   }
   const selectedPriorities = (hasPriority && checkedPrio) ? [checkedPrio.value] : [];
+  const people = Number(el('pubPeople')?.value);
+  if(!Number.isInteger(people)||people<1||people>50){toast('Informe o número de pessoas (de 1 a 50).');el('pubPeople')?.focus();return;}
+  const form=el('publicForm');
+  if(form.dataset.qrSubmitting==='true')return;
+  form.dataset.qrSubmitting='true';
   const houseKey = normalizeHouseKey(house);
   const hSettings = getHouseSettings(houseKey);
   const isVoucherActive = hSettings.googleReviewEnabled !== false;
@@ -12016,6 +12038,7 @@ function submitPublicRegistration(e){
 
   if(isExactReturningClient){
     const existing = potentialDup.client;
+    if(!await enqueuePublicQrWaitlist({clientId:existing.id,name:existing.name,phone:existing.phone,house:houseKey,people,priorities:selectedPriorities})){delete form.dataset.qrSubmitting;return;}
     if(selectedPriorities.length){
       existing.priorities = Array.from(new Set([...(existing.priorities||[]), ...selectedPriorities]));
     }
@@ -12065,6 +12088,8 @@ function submitPublicRegistration(e){
       similarityScore: potentialDup.score
     };
 
+    if(!await enqueuePublicQrWaitlist({name:nv.value,phone:pv.value,house:houseKey,people,priorities:selectedPriorities,pendingDuplicateId:dupId})){delete form.dataset.qrSubmitting;return;}
+
     if(!state.pendingDuplicates) state.pendingDuplicates = [];
     state.pendingDuplicates.unshift(pendingDup);
     saveStateToStorage();
@@ -12084,7 +12109,7 @@ function submitPublicRegistration(e){
       return;
     }
 
-    el('publicCard').innerHTML=`<div class="success-box"><div style="font-size:34px">✓</div><h2 style="margin:8px 0">Check-in concluído</h2><p>Obrigado, <strong>${esc(nv.value.split(' ')[0])}</strong>. Seu check-in no ${esc(houseKey)} foi registrado com sucesso.</p><p style="font-size:12px;color:var(--muted)">Agora é só aguardar a orientação da nossa equipe.</p></div>`;
+    el('publicCard').innerHTML=`<div class="success-box"><div style="font-size:34px">✓</div><h2 style="margin:8px 0">Você entrou na fila</h2><p>Obrigado, <strong>${esc(nv.value.split(' ')[0])}</strong>. Seu pré-check-in no ${esc(houseKey)} foi confirmado.</p><p style="font-size:12px;color:var(--muted)">Aguarde a chamada da equipe da recepção.</p></div>`;
     return;
   }
   const d=today(),source=el('pubSource').value||'QR Code';
@@ -12110,6 +12135,7 @@ function submitPublicRegistration(e){
     registrationChannel:'QR Code Saída',
     registeredAt:new Date().toISOString()
   };
+  if(!await enqueuePublicQrWaitlist({clientId:newCust.id,name:newCust.name,phone:newCust.phone,house:houseKey,people,priorities:selectedPriorities})){delete form.dataset.qrSubmitting;return;}
   state.clients.unshift(newCust);
   save();
   dbSyncCustomer(newCust);
@@ -12120,7 +12146,7 @@ function submitPublicRegistration(e){
     return;
   }
 
-  el('publicCard').innerHTML=`<div class="success-box"><div style="font-size:34px">✓</div><h2 style="margin:8px 0">Cadastro concluído</h2><p>Obrigado, <strong>${esc(nv.value.split(' ')[0])}</strong>. Seu cadastro no ${esc(houseKey)} foi registrado.</p><p style="font-size:12px;color:var(--muted)">Agora é só aguardar a orientação da nossa equipe.</p></div>`;
+  el('publicCard').innerHTML=`<div class="success-box"><div style="font-size:34px">✓</div><h2 style="margin:8px 0">Você entrou na fila</h2><p>Obrigado, <strong>${esc(nv.value.split(' ')[0])}</strong>. Seu pré-check-in no ${esc(houseKey)} foi confirmado.</p><p style="font-size:12px;color:var(--muted)">Aguarde a chamada da equipe da recepção.</p></div>`;
 }
 el('publicForm').onsubmit=submitPublicRegistration;el('pubName').oninput=()=>markField('pubNameField','pubNameError','');el('pubPhone').oninput=()=>markField('pubPhoneField','pubPhoneError','');
 function renderData(){el('dataStats').textContent=`Base local atual: ${state.clients.length.toLocaleString('pt-BR')} clientes • ${state.visits.length.toLocaleString('pt-BR')} visitas • ${state.reservations.length} reservas.`}
