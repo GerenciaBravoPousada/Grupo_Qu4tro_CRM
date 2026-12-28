@@ -11921,12 +11921,12 @@ function startPublicMediaIntro(house){
   card.style.display='none';document.querySelector('.public-reg')?.classList.add('public-media-intro');
   let stage=el('qrPublicMediaStage');
   if(!stage){stage=document.createElement('div');stage.id='qrPublicMediaStage';stage.className='qr-public-media-stage';const brand=wrap.querySelector('.public-brand');if(brand?.nextSibling)wrap.insertBefore(stage,brand.nextSibling);else wrap.insertBefore(stage,card);}
-  stage.style.display='block';stage.innerHTML='<div class="qr-public-media-notice">Você será direcionado ao check-in online.</div><div class="qr-public-media-frame"><div class="qr-public-media-loading">Carregando apresentação…</div></div>';
+  stage.style.display='block';stage.innerHTML='<div class="qr-public-media-notice">Você já está sendo direcionado ao check-in online.</div><div class="qr-public-media-frame"><div class="qr-public-media-loading">Carregando apresentação…</div></div>';
   fetchQrMedia(house).then(rows=>{
     if(seq!==publicQrMediaSeq)return;
     if(!rows.length){finishPublicMediaIntro(seq);return;}
     publicQrMediaItems=rows;publicQrMediaIndex=0;
-    stage.innerHTML='<div class="qr-public-media-notice">Você será direcionado ao check-in online.</div><div class="qr-public-media-frame" id="qrPublicMediaFrame"></div><div class="qr-public-media-skip"><button type="button" onclick="skipPublicMediaIntro()">Pular apresentação</button></div>';
+    stage.innerHTML='<div class="qr-public-media-notice">Você já está sendo direcionado ao check-in online.</div><div class="qr-public-media-frame" id="qrPublicMediaFrame"></div><div class="qr-public-media-skip"><button type="button" onclick="skipPublicMediaIntro()">Pular apresentação</button></div>';
     playPublicQrMedia(seq);
   }).catch(()=>{if(seq===publicQrMediaSeq)finishPublicMediaIntro(seq);});
 }
