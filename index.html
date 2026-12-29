@@ -8384,7 +8384,7 @@ function renderSettings(){
   if (el('cfgMaxReservationsPerDay')) el('cfgMaxReservationsPerDay').value = cfg.maxReservationsPerDay || 20;
   if (el('cfgMaxDailyPeople')) el('cfgMaxDailyPeople').value = cfg.maxDailyPeople || 60;
   if (el('cfgRestrictWeekends')) el('cfgRestrictWeekends').checked = cfg.restrictWeekends !== false;
-  if (el('cfgServiceTypes')) el('cfgServiceTypes').value = (Array.isArray(cfg.serviceTypes) ? cfg.serviceTypes : []).join('\\n');
+  if (el('cfgServiceTypes')) el('cfgServiceTypes').value = (Array.isArray(cfg.serviceTypes) ? cfg.serviceTypes : []).join('\n');
   crmResetFormBaseline(el('settingsForm'));
 
   const box = el('settingsSummaryCards');
@@ -8442,7 +8442,7 @@ async function saveSettingsForm(){
   const maxResDay = Math.max(1, parseInt(el('cfgMaxReservationsPerDay')?.value || 20, 10));
   const maxDailyPpl = Math.max(1, parseInt(el('cfgMaxDailyPeople')?.value || 60, 10));
   const restrictWknd = el('cfgRestrictWeekends')?.checked ?? true;
-  const serviceTypes = [...new Set((el('cfgServiceTypes')?.value || '').split(/\\r?\\n/).map(value => value.trim()).filter(Boolean))];
+  const serviceTypes = [...new Set((el('cfgServiceTypes')?.value || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean))];
 
   state.settingsByHouse[key] = Object.assign({}, getHouseSettings(key), {
     reservationCutoffTime: cutoff,
