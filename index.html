@@ -1509,7 +1509,7 @@ button.crm-confirm-action:not(:disabled):hover{background:#a7f3c0!important}
   <div class="field"><label>Nº de pessoas *</label><div class="people-input-wrapper"><input id="ciPeople" type="number" min="1" max="60" value="2" required><div class="people-quick-chips" id="ciPeopleQuickChips"><button type="button" class="people-chip" onclick="setQuickPeople(1)">1</button><button type="button" class="people-chip active" onclick="setQuickPeople(2)">2</button><button type="button" class="people-chip" onclick="setQuickPeople(3)">3</button><button type="button" class="people-chip" onclick="setQuickPeople(4)">4</button><button type="button" class="people-chip" onclick="setQuickPeople(5)">5</button><button type="button" class="people-chip" onclick="setQuickPeople(6)">6+</button></div></div></div>
   <div class="field"><label>Mesa</label><input id="ciTable" inputmode="numeric" placeholder="Nº mesa"></div>
   <div class="field"><label>Como nos conheceu?</label><select id="ciSource"><option>Da casa</option><option>Instagram</option><option>Google</option><option>Indicação</option><option>Passagem/Passante</option><option>Influencer / Parceria MKT</option><option>TikTok</option><option>Outro</option></select></div>
-</div><div class="field span2"><label>Prioridade (Atendimento Preferencial)</label><div class="priority-checkbox-group" id="ciPriorityYesNo" style="margin-bottom:8px"><label class="priority-pill-toggle"><input type="radio" name="ciHasPriority" value="Nao" checked onchange="toggleCiPriorityGroup(false)"> <span>Não</span></label><label class="priority-pill-toggle"><input type="radio" name="ciHasPriority" value="Sim" onchange="toggleCiPriorityGroup(true)"> <span>Sim</span></label></div><div class="priority-checkbox-group" id="ciPriorityGroup" style="display:none;"><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value="Gestante"> <span>🤰 Gestante</span></label><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value="Idoso"> <span>🧓 Idoso</span></label><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value="PCD"> <span>♿ PCD</span></label><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value='Com Criança "no colo"'> <span>👶 Com Criança "no colo"</span></label></div><div class="field-help" style="margin-top:4px">Múltipla escolha. Sinaliza atendimento prioritário no salão e no cadastro do cliente.</div></div><div class="field span2"><label>Observações</label><textarea id="ciNotes" placeholder="Preferências, restrições, observações operacionais..."></textarea></div></div><div class="form-actions"><button type="reset" class="btn">Limpar</button><button type="submit" class="btn gold">✓ Confirmar check-in</button></div></form></div>
+</div><div class="field span2"><label for="ciServiceType">Tipo de serviço (opcional)</label><select id="ciServiceType"><option value="">Selecione um serviço (opcional)</option></select></div><div class="field span2"><label>Prioridade (Atendimento Preferencial)</label><div class="priority-checkbox-group" id="ciPriorityYesNo" style="margin-bottom:8px"><label class="priority-pill-toggle"><input type="radio" name="ciHasPriority" value="Nao" checked onchange="toggleCiPriorityGroup(false)"> <span>Não</span></label><label class="priority-pill-toggle"><input type="radio" name="ciHasPriority" value="Sim" onchange="toggleCiPriorityGroup(true)"> <span>Sim</span></label></div><div class="priority-checkbox-group" id="ciPriorityGroup" style="display:none;"><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value="Gestante"> <span>🤰 Gestante</span></label><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value="Idoso"> <span>🧓 Idoso</span></label><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value="PCD"> <span>♿ PCD</span></label><label class="priority-pill-toggle"><input type="checkbox" name="ciPriority" value='Com Criança "no colo"'> <span>👶 Com Criança "no colo"</span></label></div><div class="field-help" style="margin-top:4px">Múltipla escolha. Sinaliza atendimento prioritário no salão e no cadastro do cliente.</div></div><div class="field span2"><label>Observações</label><textarea id="ciNotes" placeholder="Preferências, restrições, observações operacionais..."></textarea></div></div><div class="form-actions"><button type="reset" class="btn">Limpar</button><button type="submit" class="btn gold">✓ Confirmar check-in</button></div></form></div>
   </section>
 
   
@@ -2651,7 +2651,8 @@ async function processOutboxQueue(){
             status: v.status || 'Atendido',
             amount: +v.amount || 0,
             notes: v.notes || '',
-            operator_reception: v.operatorReception || ''
+            operator_reception: v.operatorReception || '',
+            service_type: v.serviceType || ''
           };
           let { error } = await syncAttendanceVisit(sb,v,payload);
           if (!v.attendanceOrigin && error && (error.code === '23503' || (error.message && error.message.includes('foreign key')))) {
@@ -2960,7 +2961,8 @@ async function dbSyncVisitImmediate(v){
         status: v.status || 'Atendido',
         amount: +v.amount || 0,
         notes: v.notes || '',
-        operator_reception: v.operatorReception || ''
+        operator_reception: v.operatorReception || '',
+        service_type: v.serviceType || ''
       };
       let { error } = await sb.rpc('crm_save_visit', {payload});
       if (error && (error.code === '23503' || (error.message && error.message.includes('foreign key')))) {
@@ -3426,6 +3428,7 @@ async function pullAllFromSupabaseLegacy(){
           notes: rv.notes || '',
           amount: rv.amount || 0,
           operatorReception: rv.operator_reception || rv.house,
+          serviceType: rv.service_type || '',
           syncedToSupabase: true
         };
       });
@@ -5723,6 +5726,7 @@ function renderCheckinList(){
         <td class="col-status">
           <div style="display:inline-flex;align-items:center;gap:6px;max-width:100%">
             <span class="badge ${v.status?.toLowerCase().includes('recorr') ? 'gold' : 'blue'}" style="font-size:9.5px;padding:2px 6px;line-height:1">${esc(v.status || 'Novo')}</span>
+            ${v.serviceType ? `<span class="badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe" title="Tipo de serviço">${esc(v.serviceType)}</span>` : ''}
             ${visitReviewNotes(v.notes) ? `<span style="font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px" title="${esc(visitReviewNotes(v.notes))}">${esc(visitReviewNotes(v.notes))}</span>` : ''}
           </div>
         </td>
@@ -5795,6 +5799,10 @@ function openEditCheckinModal(visitId){
           </select>
         </div>
         <div class="field span2">
+          <label for="editCiServiceType">Tipo de serviço (opcional)</label>
+          <select id="editCiServiceType">${serviceTypeOptionsHtml(v.house, v.serviceType || '')}</select>
+        </div>
+        <div class="field span2">
           <label>Observações</label>
           <textarea id="editCiNotes" style="min-height:60px">${esc(visitReviewNotes(v.notes))}</textarea>
         </div>
@@ -5854,6 +5862,7 @@ async function submitEditCheckinForm(visitId){
   const newArrival = el('editCiArrival')?.value || v.arrival;
   const newHouse = el('editCiHouse')?.value || v.house;
   const newSource = el('editCiSource')?.value || v.source;
+  const newServiceType = el('editCiServiceType')?.value || '';
   const newNotes = (el('editCiNotes')?.value || '').trim();
 
   // Pedir confirmação antes de salvar
@@ -5876,6 +5885,7 @@ async function submitEditCheckinForm(visitId){
   v.arrival = newArrival;
   v.house = newHouse;
   v.source = newSource;
+  v.serviceType = newServiceType;
   const decision = visitReviewMarker.exec(v.notes || '')?.[0] || '';
   v.notes = newNotes + auditLog + decision;
   v.lastEditedAt = new Date().toISOString();
@@ -7335,6 +7345,7 @@ async function saveCheckin(pending,pilot){
     arrival: pending.arrival,
     departure: '',
     source: pending.source,
+    serviceType: pending.serviceType || '',
     status: isNew || prior === 0 ? 'Novo' : 'Recorrente',
     houseStatus: isNew || prior === 0 ? 'Novo' : 'Recorrente',
     table: pending.table,
@@ -7439,7 +7450,8 @@ el('ciPeople')?.addEventListener('input', e => {
   updatePeopleQuickChips(e.target.value);
 });
 
-el('ciHouse').addEventListener('change', () => { const h = el('ciHouse').value; applyHouseBranding(h); updateCheckinBranding(h); });
+el('ciHouse').addEventListener('change', () => { const h = el('ciHouse').value; applyHouseBranding(h); updateCheckinBranding(h); refreshServiceTypeSelect('ciServiceType', h); });
+refreshServiceTypeSelect('ciServiceType', el('ciHouse')?.value || getSessionHouse());
 
 let ciLookupDebounceTimer = null;
 let ciPhoneDebounceTimer = null;
@@ -7491,6 +7503,7 @@ el('checkinForm').addEventListener('reset', () => setTimeout(() => {
   if(el('ciPeople')) el('ciPeople').value = '2';
   updatePeopleQuickChips(2);
   applySessionHouse();
+  refreshServiceTypeSelect('ciServiceType', el('ciHouse')?.value || getSessionHouse());
 }, 0));
 window.toggleCiPriorityGroup = function(show) {
   const group = document.getElementById('ciPriorityGroup');
@@ -7502,7 +7515,7 @@ window.toggleCiPriorityGroup = function(show) {
   }
 }
 
-el('checkinForm').onsubmit=e=>{e.preventDefault();let selected=selectedCheckinClientId?state.clients.find(x=>x.id===selectedCheckinClientId):null;const reserved=selectedCheckinReservationId?state.reservations.find(r=>r.id===selectedCheckinReservationId):null;const pv=validatePhone(selected?.phone || reserved?.phone || el('ciPhone').value);if(!pv.ok){toast(pv.msg);el('ciPhone').focus();return}const nv=validateClientName(el('ciName').value);if(!selected&&!nv.ok){toast(nv.msg);el('ciName').focus();return}const name=selected?(normalizeName(el('ciName').value)||selected.name):nv.value;const pending={reservationId:selectedCheckinReservationId,selectedId:selected?.id||null,name,phone:pv.value,house:el('ciHouse').value,people:+el('ciPeople').value||1,table:el('ciTable').value.trim(),source:el('ciSource').value,arrival:currentClock(),notes:el('ciNotes').value.trim()};const matches=duplicateCandidates(pending.name,pending.phone,pending.selectedId);if(matches.length){showDuplicateConfirmation(pending,matches);return}finalizeCheckin(pending)}
+el('checkinForm').onsubmit=e=>{e.preventDefault();let selected=selectedCheckinClientId?state.clients.find(x=>x.id===selectedCheckinClientId):null;const reserved=selectedCheckinReservationId?state.reservations.find(r=>r.id===selectedCheckinReservationId):null;const pv=validatePhone(selected?.phone || reserved?.phone || el('ciPhone').value);if(!pv.ok){toast(pv.msg);el('ciPhone').focus();return}const nv=validateClientName(el('ciName').value);if(!selected&&!nv.ok){toast(nv.msg);el('ciName').focus();return}const name=selected?(normalizeName(el('ciName').value)||selected.name):nv.value;const pending={reservationId:selectedCheckinReservationId,selectedId:selected?.id||null,name,phone:pv.value,house:el('ciHouse').value,people:+el('ciPeople').value||1,table:el('ciTable').value.trim(),source:el('ciSource').value,serviceType:el('ciServiceType')?.value||'',arrival:currentClock(),notes:el('ciNotes').value.trim()};const matches=duplicateCandidates(pending.name,pending.phone,pending.selectedId);if(matches.length){showDuplicateConfirmation(pending,matches);return}finalizeCheckin(pending)}
 function renderCheckinStats(){
   const sessionH = normalizeHouseKey(getSessionHouse());
   const u = (typeof getCurrentUser === 'function') ? getCurrentUser() : null;
@@ -12387,6 +12400,7 @@ function renderWaitlist(){
     // Badges de prioridade
     const prioHtml = renderPriorityBadges(w.priorities);
     const prefHtml = w.preference ? `<span class="waitlist-pref-tag">🪑 ${esc(w.preference)}</span>` : '';
+    const serviceHtml = w.serviceType ? `<span class="badge" style="background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe">🍽️ ${esc(w.serviceType)}</span>` : '';
 
     // Status Badge
     let statusBadge = '';
@@ -12453,6 +12467,7 @@ function renderWaitlist(){
         <td>
           <div>
             ${prefHtml}
+            ${serviceHtml ? `<div style="margin-top:3px">${serviceHtml}</div>` : ''}
             ${prioHtml ? `<div style="margin-top:3px">${prioHtml}</div>` : ''}
             ${w.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:3px" title="${esc(w.notes)}">📝 ${esc(w.notes.length > 30 ? w.notes.slice(0, 30) + '...' : w.notes)}</div>` : ''}
           </div>
@@ -12502,6 +12517,23 @@ function stopWaitlistTimer(){
   }
 }
 
+function serviceTypeOptionsHtml(house, selected = ''){
+  const configured = getHouseSettings(house).serviceTypes;
+  const types = [...new Set((Array.isArray(configured) ? configured : []).map(value => String(value || '').trim()).filter(Boolean))];
+  if(selected && !types.includes(selected)) types.unshift(selected);
+  if(!types.length) return '<option value="">Nenhum serviço cadastrado para esta casa</option>';
+  return '<option value="">Selecione um serviço (opcional)</option>' + types.map(value =>
+    '<option value="' + esc(value) + '"' + (value === selected ? ' selected' : '') + '>' + esc(value) + '</option>'
+  ).join('');
+}
+
+function refreshServiceTypeSelect(id, house, selected = ''){
+  const select = el(id);
+  if(!select) return;
+  select.innerHTML = serviceTypeOptionsHtml(house, selected);
+  select.value = selected || '';
+}
+
 // Modal: Adicionar à Fila de Espera
 function openAddToWaitlistModal(prefill = null){
   selectedWaitlistClientId = null;
@@ -12546,6 +12578,11 @@ function openAddToWaitlistModal(prefill = null){
           </select>
         </div>
 
+        <div class="field span2">
+          <label for="wlServiceType">Tipo de serviço (opcional)</label>
+          <select id="wlServiceType"><option value="">Selecione um serviço (opcional)</option></select>
+        </div>
+
         <div class="field">
           <label>Preferência de Mesa</label>
           <select id="wlPreference">
@@ -12581,6 +12618,8 @@ function openAddToWaitlistModal(prefill = null){
     </form>
   `;
 
+  refreshServiceTypeSelect('wlServiceType', el('wlHouse')?.value || defaultHouse);
+  el('wlHouse')?.addEventListener('change', () => refreshServiceTypeSelect('wlServiceType', el('wlHouse').value));
   // Attach search listeners
   const lookupInput = el('wlLookup');
   if(lookupInput){
@@ -12832,7 +12871,7 @@ async function refreshCheckinReservations(pending){
         name:row.customer_name,phone:row.customer_phone,arrival:row.arrival_time || '12:00',
         people:row.people_count || 1,table:row.table_number || '',source:row.source || 'Da casa',
         status:row.status || 'Recorrente',notes:row.notes || '',amount:row.amount || 0,
-        operatorReception:row.operator_reception || row.house,syncedToSupabase:true
+        operatorReception:row.operator_reception || row.house,serviceType:row.service_type || '',syncedToSupabase:true
       };
       if(sameCheckinContext(visit,person,visit.date)) state.visits.unshift(visit);
     }
@@ -12862,6 +12901,7 @@ async function handleSaveWaitlistEntry(e){
   const people = Math.max(1, +el('wlPeople')?.value || 1);
   const house = el('wlHouse')?.value || getSessionHouse() || 'Bravo Café';
   const preference = el('wlPreference')?.value || '';
+  const serviceType = el('wlServiceType')?.value || '';
   const priorities = Array.from(document.querySelectorAll('input[name="wlPriority"]:checked')).map(cb => cb.value);
   const notes = (el('wlNotes')?.value || '').trim();
 
@@ -12874,6 +12914,7 @@ async function handleSaveWaitlistEntry(e){
     people,
     house,
     preference,
+    serviceType,
     priorities,
     notes,
     status: 'Aguardando',
@@ -12953,6 +12994,7 @@ function openWaitlistCheckinModal(id){
           Telefone: <strong>${maskClientPhone(w.phone)}</strong> • 👥 <strong>${w.people} pessoas</strong> • 📍 ${esc(houseLabel(w.house))} • Chegada: <strong>${esc(w.timeRegistered || '—')}</strong>
         </div>
         ${w.preference ? `<div style="margin-top:6px;font-size:12px;color:#334155">🪑 Preferência informada: <strong>${esc(w.preference)}</strong></div>` : ''}
+        ${w.serviceType ? `<div style="margin-top:6px;font-size:12px;color:#334155">🍽️ Serviço escolhido: <strong>${esc(w.serviceType)}</strong></div>` : ''}
         ${w.notes ? `<div style="margin-top:4px;font-size:11.5px;color:var(--muted)">📝 ${esc(w.notes)}</div>` : ''}
       </div>
 
@@ -13003,7 +13045,7 @@ async function allocateWaitlistClientToTable(id, table, extraNotes = '', reviewe
 
   // 1. Atualiza registro na fila
   const attended = {...w, status: 'Atendido', table, seatedAt: currentClock(),
-    waitDurationMinutes: waitMins, notes: extraNotes || w.notes};
+    waitDurationMinutes: waitMins, notes: extraNotes || w.notes, serviceType: w.serviceType || ''};
   if(waitlistCheckinsInProgress.has(id) || !['Aguardando','Chamado'].includes(w.status) ||
       state.visits.some(v => v.attendanceOrigin?.id === id)) return;
   waitlistCheckinsInProgress.add(id);
@@ -13067,6 +13109,7 @@ async function allocateWaitlistClientToTable(id, table, extraNotes = '', reviewe
       status: (client.totalVisits >= 1 ? 'Recorrente' : 'Novo'),
       houseStatus: (client.totalVisits >= 1 ? 'Recorrente' : 'Novo'),
       table: table,
+      serviceType: w.serviceType || '',
       notes: visitNotes,
       amount: 0,
       operatorReception: opName,
