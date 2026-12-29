@@ -12519,7 +12519,7 @@ function stopWaitlistTimer(){
 
 function serviceTypeOptionsHtml(house, selected = ''){
   const configured = getHouseSettings(house).serviceTypes;
-  const types = [...new Set((Array.isArray(configured) ? configured : []).map(value => String(value || '').trim()).filter(Boolean))];
+  const types = [...new Set((Array.isArray(configured) ? configured : []).flatMap(value => String(value || '').split(/\r?\n/)).map(value => value.trim()).filter(Boolean))];
   if(selected && !types.includes(selected)) types.unshift(selected);
   if(!types.length) return '<option value="">Nenhum serviço cadastrado para esta casa</option>';
   return '<option value="">Selecione um serviço (opcional)</option>' + types.map(value =>
